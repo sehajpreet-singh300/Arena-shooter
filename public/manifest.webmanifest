@@ -1,0 +1,16 @@
+{
+  "name": "Arena Takkar",
+  "short_name": "Arena Takkar",
+  "description": "First-person arena shooter: bots ke saath ya dosto ke saath online.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0e1330",
+  "theme_color": "#0e1330",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
