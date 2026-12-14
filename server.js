@@ -7,7 +7,7 @@ const path = require('path');
 const PORT = +process.env.PORT || 3000;
 const PUB = path.join(__dirname, 'public');
 const MAX_PER_ROOM = 16, MAX_BODY = 2048;
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.jpg': 'image/jpeg' };
 const rooms = new Map(); // name -> { clients: Map(id -> res), pres: Map(id -> object) }
 const buckets = new Map(); // id -> { t, n }
 

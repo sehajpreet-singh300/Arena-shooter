@@ -2,7 +2,7 @@
   "name": "Arena Takkar",
   "short_name": "Arena Takkar",
   "description": "First-person arena shooter: bots ke saath ya dosto ke saath online.",
-  "start_url": "./",
+  "start_url": "play.html",
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],

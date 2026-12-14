@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5382531103750553" crossorigin="anonymous"></script>
+<meta name="theme-color" content="#0e1330">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Arena Takkar</title>
+<meta name="claude:search" content="Arena Takkar is a first-person arena shooter for phone and desktop. Play alone against bots or share a room code with friends for live online deathmatch. Four weapons, headshots, health packs, kill feed and scoreboard in a bright toy-block arena. Similar to quick duel shooters on Roblox.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@500;600&display=swap">
+<style>
+  /* Layout: one game stage centred on a navy page; menus are sticker cards over the live arena view. */
+  :root {
+    --bg: #0e1330; --fg: #f2f7ff; --edge: #3a4fa8; --ink: #14213d; --paper: #f7fbff;
+    --pink: #ff3d6e; --teal: #19c3b1; --gold: #ffd23f; --blue: #3b6cff; --mute: #5b6a8f;
+    --font-display: 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color-scheme: dark;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body);
+    box-sizing: border-box; padding-block: 10px; display: flex; justify-content: center; overflow: hidden;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  #stage {
+    position: relative; width: 100%; max-width: 1000px; height: 100%; min-width: 0; overflow: hidden;
+    border: 3px solid var(--edge); border-radius: 20px; background: #7fd0ff;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .wrap { position: absolute; inset: 0; display: grid; place-items: center; padding: 14px; background: rgba(14,19,48,.5); overflow: auto; }
+  .wrap[hidden] { display: none; }
+  .panel {
+    width: 100%; max-width: 360px; box-sizing: border-box; background: var(--paper); color: var(--ink);
+    border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink);
+    padding: 18px 18px 20px; text-align: center; margin: auto;
+  }
+  .panel h1, .panel h2 { margin: 0 0 4px; font-family: var(--font-display); font-weight: 800; line-height: .95; text-wrap: balance; }
+  .panel h1 { font-size: clamp(38px, 11vw, 52px); }
+  .panel h2 { font-size: 32px; }
+  .pk { color: var(--pink); }
+  .tg { margin: 0 0 12px; font-size: 14px; line-height: 1.4; }
+  .lbl { display: block; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin: 10px 0 4px; }
+  input[type=text] {
+    width: 100%; box-sizing: border-box; padding: 8px 12px; font: 600 16px var(--font-body); color: var(--ink);
+    background: #fff; border: 2.5px solid var(--ink); border-radius: 12px;
+  }
+  .code { text-align: center; letter-spacing: .3em; text-transform: uppercase; font: 800 24px var(--font-display); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 0; min-width: 0; }
+  .sw { height: 30px; border: 2.5px solid var(--ink); border-radius: 10px; cursor: pointer; padding: 0; }
+  .sw[aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .seg { display: flex; gap: 6px; }
+  .seg button {
+    flex: 1; padding: 6px 0; font: 700 15px var(--font-display); color: var(--ink); background: #e6f2ff;
+    border: 2.5px solid var(--ink); border-radius: 10px; cursor: pointer;
+  }
+  .seg button[aria-pressed=true] { background: var(--gold); }
+  .btn {
+    display: block; width: 100%; margin-top: 12px; background: var(--pink); color: #fff; border: 3px solid var(--ink);
+    border-radius: 999px; padding: 8px 20px 5px; font: 800 20px var(--font-display); box-shadow: 0 5px 0 var(--ink); cursor: pointer;
+  }
+  .btn.alt { background: var(--blue); }
+  .btn.ghost { background: #fff; color: var(--ink); font-size: 16px; padding: 5px 16px 3px; box-shadow: 0 4px 0 var(--ink); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn:focus-visible, .seg button:focus-visible, .sw:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .note { margin: 8px 0 0; font-size: 12px; line-height: 1.4; color: var(--mute); }
+  .keys { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; text-align: left; font-size: 12.5px; line-height: 1.35; }
+  .keys b { font-family: var(--font-display); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 0; }
+  .stat { background: #e6f2ff; border: 2px solid var(--ink); border-radius: 14px; padding: 6px 8px; }
+  .stat b { display: block; font: 800 24px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+  #board { margin: 12px 0 0; width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+  #board td, #board th { padding: 3px 6px; border-bottom: 1.5px solid #cfd9ee; }
+  #board th { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+  #board td:nth-child(n+2), #board th:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); margin-right: 6px; }
+  #roombar {
+    position: absolute; left: 10px; bottom: 10px; display: flex; gap: 8px; align-items: center;
+    background: var(--paper); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 999px;
+    padding: 3px 6px 3px 12px; font: 700 13px var(--font-display); box-shadow: 0 3px 0 var(--ink);
+  }
+  #roombar[hidden] { display: none; }
+  #roombar button { font: 700 12px var(--font-body); background: var(--gold); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+  #touch { position: absolute; inset: 0; pointer-events: none; }
+  #touch[hidden] { display: none; }
+  #touch button {
+    position: absolute; pointer-events: auto; border-radius: 50%; border: 3px solid var(--ink); color: var(--ink);
+    font: 800 15px var(--font-display); background: rgba(247,251,255,.85); touch-action: none;
+  }
+  #bfire { right: 22px; bottom: 28px; width: 84px; height: 84px; background: rgba(255,61,110,.9) !important; color: #fff !important; font-size: 20px !important; }
+  #brel { right: 120px; bottom: 22px; width: 56px; height: 56px; }
+  #bswap { right: 30px; bottom: 130px; width: 56px; height: 56px; }
+  #bpause { left: 10px; top: 10px; width: 40px; height: 40px; font-size: 12px !important; }
+  #joy { position: absolute; left: 20px; bottom: 24px; width: 110px; height: 110px; border-radius: 50%; border: 3px solid rgba(255,255,255,.8); background: rgba(20,33,61,.25); }
+  #joy i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(247,251,255,.9); border: 3px solid var(--ink); }
+
+  /* tactical dark theme */
+  :root { --paper: #141a26; --ink: #e8edf5; --pink: #e5484d; --gold: #fbbf24; --blue: #2f6fe0; --mute: #8b98b5; --edge: #2a3550; --font-display: 'Rajdhani', 'Inter', system-ui, sans-serif; }
+  #stage { border: 1px solid #3a4666; background: #10131a; }
+  .wrap { background: rgba(6,9,16,.55); }
+  .panel { background: rgba(16,21,32,.94); color: #e8edf5; border: 1px solid #3a4666; border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.65); }
+  .panel h1, .panel h2 { text-transform: uppercase; letter-spacing: .06em; }
+  .pk { color: #fbbf24; }
+  input[type=text] { background: #0c111b; color: #e8edf5; border: 1px solid #3a4666; border-radius: 8px; }
+  .sw { border: 1px solid rgba(255,255,255,.4); border-radius: 8px; }
+  .sw[aria-pressed=true] { outline: 2px solid #fbbf24; }
+  .seg button { background: #0c111b; color: #e8edf5; border: 1px solid #3a4666; border-radius: 8px; }
+  .seg button[aria-pressed=true] { background: #fbbf24; color: #141a26; border-color: #fbbf24; }
+  .btn { border: 1px solid rgba(255,255,255,.25); border-radius: 10px; box-shadow: 0 4px 0 rgba(0,0,0,.5); text-transform: uppercase; letter-spacing: .08em; color: #fff; }
+  .btn.alt { background: #2f6fe0; }
+  .btn.ghost { background: #222b3f; color: #e8edf5; }
+  .stat { background: #0c111b; border: 1px solid #3a4666; }
+  #board td, #board th { border-bottom: 1px solid #2a3550; }
+  #roombar { background: rgba(8,12,20,.7); color: #e8edf5; border: 1px solid rgba(255,255,255,.25); box-shadow: none; border-radius: 10px; }
+  #roombar button { background: #fbbf24; border: 0; border-radius: 6px; }
+  #touch button { background: rgba(10,14,22,.55); color: #fff; border: 2px solid rgba(255,255,255,.55); }
+  #bfire { background: rgba(229,72,77,.8) !important; }
+  #joy { pointer-events: auto; touch-action: none; border: 2px solid rgba(255,255,255,.55); background: rgba(10,14,22,.3); }
+  #joy i { background: rgba(255,255,255,.75); border: 2px solid rgba(0,0,0,.4); }
+  /* short landscape screens (phones turned sideways) */
+  @media (max-height: 520px) {
+    body { padding-block: 6px; }
+    .wrap { padding: 8px; }
+    .panel { padding: 10px 16px 12px; max-width: 400px; border-radius: 12px; }
+    .panel h1 { font-size: 30px; white-space: nowrap; }
+    .panel h2 { font-size: 26px; }
+    .tg { margin: 2px 0 6px; font-size: 13px; }
+    .lbl { margin: 6px 0 3px; }
+    input[type=text] { padding: 5px 10px; font-size: 15px; }
+    .code { font-size: 20px; }
+    .sw { height: 22px; }
+    .btn { margin-top: 8px; padding: 4px 16px 2px; font-size: 17px; }
+    .btn.ghost { font-size: 14px; }
+    .keys, .note { display: none; }
+    .stats { margin-top: 8px; }
+    .stat b { font-size: 20px; }
+    #board { margin-top: 6px; font-size: 13px; }
+    #board td, #board th { padding: 1px 6px; }
+  }
+  @media (max-height: 520px) and (min-width: 600px) {
+    #menu .panel, #solo .panel, #mp .panel, #end .panel { max-width: 460px; }
+    #bfire { width: 76px; height: 76px; bottom: 18px; }
+    #brel { bottom: 16px; } #bswap { bottom: 110px; }
+    #joy { bottom: 16px; width: 100px; height: 100px; }
+  }
+  /* compact stage: short landscape screens inside app viewers */
+  #stage.compact #bfire { width: 60px; height: 60px; right: 14px; bottom: 10px; font-size: 15px !important; }
+  #stage.compact #brel { width: 42px; height: 42px; right: 84px; bottom: 8px; font-size: 12px; }
+  #stage.compact #bswap { width: 42px; height: 42px; right: 20px; bottom: 76px; font-size: 11px; }
+  #stage.compact #joy { width: 84px; height: 84px; left: 14px; bottom: 10px; }
+  #stage.compact #joy i { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+  #stage.compact #bpause { width: 34px; height: 34px; left: 8px; top: 8px; font-size: 10px; }
+  #stage.compact .panel { padding: 10px 16px 12px; max-width: 420px; }
+  #stage.compact .panel h1 { font-size: 28px; white-space: nowrap; }
+  #stage.compact .panel h2 { font-size: 24px; }
+  #stage.compact .tg { margin: 2px 0 6px; font-size: 13px; }
+  #stage.compact .lbl { margin: 5px 0 2px; }
+  #stage.compact .btn { margin-top: 7px; padding: 3px 14px 1px; font-size: 16px; }
+  #stage.compact .keys, #stage.compact .note { display: none; }
+  #stage.compact #menu .tg { display: none; }
+  #stage.compact #menu .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+  #stage.compact .sw { height: 20px; }
+  #stage.compact .seg button { padding: 3px 0; font-size: 14px; }
+  #stage.compact input[type=text] { padding: 4px 10px; }
+  #stage.compact #board { margin-top: 4px; font-size: 12px; }
+  #stage.compact #board td, #stage.compact #board th { padding: 1px 6px; }
+</style>
+
+</head>
+<body>
+<main id="stage">
+  <canvas id="cv" role="img" aria-label="Arena Takkar game screen"></canvas>
+  <div id="roombar" hidden><span id="rtxt"></span><button id="rcopy" type="button">Copy</button></div>
+  <div id="touch" hidden>
+    <div id="joy"><i id="knob"></i></div>
+    <button id="bfire" type="button">FIRE</button>
+    <button id="brel" type="button">R</button>
+    <button id="bswap" type="button">GUN</button>
+    <button id="bpause" type="button">MENU</button>
+  </div>
+
+  <section class="wrap" id="menu">
+    <div class="panel">
+      <h1>Arena <span class="pk">Takkar</span></h1>
+      <p class="tg">Chaar hathiyaar, ek arena. Pehle 10 kill jeet.</p>
+      <label class="lbl" for="name">Tera naam</label>
+      <input type="text" id="name" maxlength="12" value="Player" autocomplete="off">
+      <span class="lbl">Rang</span>
+      <div class="row" id="colors"></div>
+      <button class="btn" id="bsolo" type="button">Akele khelo (bots)</button>
+      <button class="btn alt" id="bmp" type="button" disabled>Dosto ke saath online</button>
+      <button class="btn ghost" id="bmus" type="button">Music: ON</button>
+      <p class="note" id="mpnote">Online connect ho raha hai...</p>
+      <ul class="keys" id="keys">
+        <li><b>WASD</b> chalo, <b>mouse</b> nishana, <b>click</b> goli, <b>R</b> reload</li>
+        <li><b>1-4</b> ya <b>Q</b> hathiyaar badlo, <b>Tab</b> score, sar par goli = double damage</li>
+      </ul>
+      <p class="note" style="margin-top:10px"><a href="about.html" style="color:inherit">About</a> &middot; <a href="how-to-play.html" style="color:inherit">Kaise khelein</a> &middot; <a href="privacy.html" style="color:inherit">Privacy</a> &middot; <a href="contact.html" style="color:inherit">Contact</a></p>
+    </div>
+  </section>
+
+  <section class="wrap" id="solo" hidden>
+    <div class="panel">
+      <h2>Bots ke saath</h2>
+      <span class="lbl">Format</span>
+      <div class="seg" id="fmtS"></div>
+      <div id="botsRow"><span class="lbl">Kitne bots</span>
+      <div class="seg" id="nbots"></div></div>
+      <span class="lbl">Mushkil level</span>
+      <div class="seg" id="diff"></div>
+      <button class="btn" id="gosolo" type="button">Shuru karo</button>
+      <button class="btn ghost" data-back type="button">Wapas</button>
+    </div>
+  </section>
+
+  <section class="wrap" id="mp" hidden>
+    <div class="panel">
+      <h2>Online room</h2>
+      <p class="tg">Room code dosto ko bhejo. Sabko ye page khulna chahiye.</p>
+      <span class="lbl">Format (naya room ke liye)</span>
+      <div class="seg" id="fmtM"></div>
+      <button class="btn alt" id="mkroom" type="button">Naya room banao</button>
+      <span class="lbl" for="jcode">Ya code daalo</span>
+      <input type="text" class="code" id="jcode" maxlength="4" autocomplete="off" placeholder="ABCD" aria-label="Room code">
+      <button class="btn" id="jnroom" type="button">Room mein jao</button>
+      <p class="note" id="mperr"></p>
+      <button class="btn ghost" data-back type="button">Wapas</button>
+    </div>
+  </section>
+
+  <section class="wrap" id="end" hidden>
+    <div class="panel">
+      <h2 id="etitle">Match khatam</h2>
+      <p class="tg" id="esub"></p>
+      <table id="board"><thead><tr><th>Player</th><th>Kill</th><th>Death</th></tr></thead><tbody id="eb"></tbody></table>
+      <button class="btn" id="again" type="button">Phir se khelo</button>
+      <button class="btn ghost" id="tomenu" type="button">Menu</button>
+    </div>
+  </section>
+</main>
+
+<script>
+/* Online room support outside Claude: same room API the game already uses, backed by server.js. */
+(() => {
+  if (window.claude && window.claude.use) return;
+  const q = new URLSearchParams(location.search);
+  const BASE = (q.get('server') || (location.protocol.startsWith('http') ? location.origin : '')).replace(/\/$/, '');
+  const myId = Math.random().toString(36).slice(2, 10);
+  async function reachable() { if (!BASE) return false; try { return (await fetch(BASE + '/health', { cache: 'no-store' })).ok; } catch (e) { return false; } }
+  function makeRoom(name) {
+    const handlers = {}, peers = {}, me = {}; let es = null, closed = false;
+    const url = p => BASE + '/r/' + encodeURIComponent(name) + '/' + p + '?id=' + myId;
+    const post = (p, body) => fetch(url(p), { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'text/plain' }, keepalive: true }).then(r => { if (!r.ok && r.status !== 429) throw { code: 'not_permitted' }; });
+    const fire = (t, m) => (handlers[t] || []).slice().forEach(f => { try { f(m); } catch (e) {} });
+    const room = {
+      on(t, f) { (handlers[t] = handlers[t] || []).push(f); return () => { handlers[t] = (handlers[t] || []).filter(x => x !== f); }; },
+      async emit(t, d) { if (closed) return; fire(t, { topic: t, data: d, peer: myId, isMe: true, sameTab: true, kind: 'viewer' }); await post('emit', { topic: String(t), data: d }); },
+      async presence(p) { Object.assign(me, p); if (!closed) await post('pres', me); },
+      peers() {
+        const l = [{ peer: myId, isMe: true, sameTab: true, kind: 'viewer', guest: false, presence: Object.assign({}, me) }];
+        for (const k in peers) l.push({ peer: k, isMe: false, sameTab: false, kind: 'viewer', guest: false, presence: peers[k] });
+        return l;
+      },
+      onPeers() { return () => {}; },
+      connected() { return !closed && !!es && es.readyState === 1; },
+      onConnection() { return () => {}; },
+      async leave() { closed = true; if (es) es.close(); }
+    };
+    return new Promise((res, rej) => {
+      let done = false; es = new EventSource(url('stream'));
+      const fail = m => { if (!done) { done = true; es.close(); rej(new Error(m)); } };
+      es.addEventListener('snap', e => { for (const k in peers) delete peers[k]; const s = JSON.parse(e.data); for (const k in s) if (k !== myId) peers[k] = s[k]; if (!done) { done = true; res(room); } });
+      es.addEventListener('pres', e => { const m = JSON.parse(e.data); if (m.peer !== myId) peers[m.peer] = m.presence; });
+      es.addEventListener('gone', e => { delete peers[JSON.parse(e.data).peer]; });
+      es.addEventListener('emit', e => { const m = JSON.parse(e.data); fire(m.topic, { topic: m.topic, data: m.data, peer: m.peer, isMe: false, sameTab: false, kind: 'viewer' }); });
+      es.onerror = () => fail('connect');
+      setTimeout(() => fail('timeout'), 8000);
+    });
+  }
+  window.claude = { use: async n => (n === 'room' && await reachable()) ? { join: nm => makeRoom(String(nm).slice(0, 24)) } : null };
+})();
+
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const N = 24, KILL_LIMIT = 10, TIME_LIMIT = 300, PR = 0.28;
+const COLORS = [[229,72,77],[59,130,246],[20,184,166],[245,158,11],[139,92,246],[132,204,22]];
+const WC = { 1: [59,108,255], 2: [255,138,61], 3: [224,64,154], 4: [25,195,177] };
+const FOG = [196, 220, 242];
+
+/* ---------- map ---------- */
+const grid = [];
+for (let y = 0; y < N; y++) { grid.push(new Array(N).fill(0)); }
+function block(x, y, w, h, t) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) grid[j][i] = t; }
+function mir(x, y, w, h, t) { block(x, y, w, h, t); block(N - x - w, y, w, h, t); block(x, N - y - h, w, h, t); block(N - x - w, N - y - h, w, h, t); }
+block(0, 0, N, 1, 1); block(0, N - 1, N, 1, 1); block(0, 0, 1, N, 1); block(N - 1, 0, 1, N, 1);
+mir(5, 5, 2, 2, 2); mir(8, 2, 1, 4, 4); mir(2, 8, 4, 1, 4); mir(10, 7, 4, 1, 1); block(11, 11, 2, 2, 3);
+const SPAWNS = [[2.5,2.5],[21.5,2.5],[2.5,21.5],[21.5,21.5],[12,4.5],[12,19.5],[4.5,12],[19.5,12]];
+const PACKS = [[12,9.5],[12,14.5],[8.5,12],[15.5,12]].map(p => ({ x: p[0], y: p[1], t: 0 }));
+const solid = (x, y) => { const i = Math.floor(x), j = Math.floor(y); return i < 0 || j < 0 || i >= N || j >= N || grid[j][i] > 0; };
+
+const hit = { d: 0, side: 0, t: 1, wx: 0 };
+function cast(ox, oy, dx, dy) {
+  let mx = Math.floor(ox), my = Math.floor(oy);
+  const ddx = Math.abs(1 / (dx || 1e-9)), ddy = Math.abs(1 / (dy || 1e-9));
+  let sx, sy, sdx, sdy, side = 0;
+  if (dx < 0) { sx = -1; sdx = (ox - mx) * ddx; } else { sx = 1; sdx = (mx + 1 - ox) * ddx; }
+  if (dy < 0) { sy = -1; sdy = (oy - my) * ddy; } else { sy = 1; sdy = (my + 1 - oy) * ddy; }
+  hit.d = 60; hit.t = 1;
+  for (let i = 0; i < 70; i++) {
+    if (sdx < sdy) { sdx += ddx; mx += sx; side = 0; } else { sdy += ddy; my += sy; side = 1; }
+    if (mx < 0 || my < 0 || mx >= N || my >= N) break;
+    const g = grid[my][mx];
+    if (g) {
+      const d = side ? sdy - ddy : sdx - ddx;
+      hit.d = d; hit.side = side; hit.t = g;
+      const w = side ? ox + d * dx : oy + d * dy;
+      hit.wx = w - Math.floor(w);
+      return hit;
+    }
+  }
+  return hit;
+}
+function los(ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1;
+  return cast(ax, ay, dx / l, dy / l).d >= l - 0.2;
+}
+
+/* ---------- weapons ---------- */
+const WEAPONS = [
+  { name: 'Blaster', dmg: 24, rof: 0.34, mag: 12, rel: 1.1, spread: 0.008, pel: 1, auto: false, zoom: 1, vm: [26, 150, '#ffd23f'] },
+  { name: 'Rattle', dmg: 11, rof: 0.095, mag: 30, rel: 1.5, spread: 0.028, pel: 1, auto: true, zoom: 1, vm: [30, 190, '#19c3b1'] },
+  { name: 'Boomer', dmg: 9, rof: 0.85, mag: 6, rel: 1.9, spread: 0.085, pel: 8, auto: false, zoom: 1, vm: [44, 210, '#ff8a3d'] },
+  { name: 'Longshot', dmg: 70, rof: 1.1, mag: 4, rel: 1.9, spread: 0, pel: 1, auto: false, zoom: 0.55, vm: [22, 260, '#e0409a'] }
+];
+
+/* ---------- state ---------- */
+let W = 800, H = 500, dpr = 1, ncols = 300, cw = 2, fpx = 500, zbuf = new Float32Array(300);
+const P = { id: 'me', name: 'Player', col: COLORS[0], x: 2.5, y: 2.5, a: 0.8, pitch: 0, hp: 100, alive: true, w: 0, ammo: [], reload: 0, cd: 0, k: 0, d: 0, respawn: 0, recoil: 0, bob: 0, hurt: 0, hitm: 0, flash: 0 };
+let others = [], feed = [], mode = 'menu', matchT = 0, ended = false, clock = 0;
+let showBoard = false, banner = '', bannerT = 0;
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+
+/* ---------- lamps and baked lighting ---------- */
+const LAMPS = [[8.5,8.5],[15.5,8.5],[8.5,15.5],[15.5,15.5],[4.5,4.5],[19.5,4.5],[4.5,19.5],[19.5,19.5],[12,4.5],[12,19.5],[4.5,12],[19.5,12]];
+const LR = 4, LN = N * LR, lm = new Float32Array(LN * LN), lampMask = new Uint8Array(LN * LN);
+(function bake() {
+  for (const l of LAMPS) lampMask[Math.floor(l[1] * LR) * LN + Math.floor(l[0] * LR)] = 1;
+  for (let j = 0; j < LN; j++) for (let i = 0; i < LN; i++) {
+    const x = (i + 0.5) / LR, y = (j + 0.5) / LR;
+    if (solid(x, y)) { lm[j * LN + i] = 0; continue; }
+    let v = 0.1;
+    for (const l of LAMPS) {
+      const d2 = (x - l[0]) * (x - l[0]) + (y - l[1]) * (y - l[1]);
+      if (d2 > 130) continue;
+      if (los(l[0], l[1], x, y)) v += 1.7 / (1 + 0.07 * d2);
+    }
+    lm[j * LN + i] = Math.min(1.5, v);
+  }
+})();
+function lightAt(x, y) {
+  const i = Math.max(0, Math.min(LN - 1, (x * LR) | 0)), j = Math.max(0, Math.min(LN - 1, (y * LR) | 0));
+  return lm[j * LN + i];
+}
+
+/* ---------- procedural textures ---------- */
+const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; h = h ^ (h >>> 16); return (h >>> 0) / 4294967296; };
+const nz = (x, y, s) => hash(x, y, s);
+const sm = (x, y, s) => (nz(x, y, s) + nz(x + 1, y, s) + nz(x, y + 1, s) + nz(x + 1, y + 1, s)) / 4;
+function mkTex(fn) {
+  const t = new Uint32Array(4096);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+    const c = fn(x, y);
+    t[y * 64 + x] = (255 << 24) | (clamp(c[2] | 0, 0, 255) << 16) | (clamp(c[1] | 0, 0, 255) << 8) | clamp(c[0] | 0, 0, 255);
+  }
+  return t;
+}
+const TEX = {
+  1: mkTex((x, y) => {
+    let b = 142 + (nz(x, y, 1) - 0.5) * 24 + (sm(x >> 2, y >> 2, 2) - 0.5) * 34;
+    if (x % 32 === 0 || y % 32 === 0) b -= 38; else if (x % 32 === 1 || y % 32 === 1) b += 10;
+    if (sm(x >> 3, y >> 3, 3) > 0.7) b -= 20;
+    if (y > 54) b -= (y - 54) * 2.2;
+    return [b * 0.97, b, b * 1.03];
+  }),
+  2: mkTex((x, y) => {
+    const r = Math.sin(x * Math.PI / 4) * 0.5 + 0.5; let k = 0.72 + 0.38 * r;
+    let c = [212, 104, 40];
+    if (y < 4 || y > 59) { c = [140, 66, 26]; k = 0.9; }
+    if (sm(x >> 1, y >> 2, 4) > 0.72) { c = [120, 62, 34]; }
+    const n = (nz(x, y, 5) - 0.5) * 22;
+    return [c[0] * k + n, c[1] * k + n, c[2] * k + n];
+  }),
+  3: mkTex((x, y) => {
+    const edge = x < 6 || x > 57 || y < 6 || y > 57, brace = Math.abs(x - y) < 4 || Math.abs(x + y - 63) < 4;
+    let b = edge ? 0.62 : brace ? 0.95 : 0.8 + 0.2 * Math.sin(y * 1.9 + sm(x >> 3, y >> 1, 6) * 9);
+    const g = (nz(x >> 3, y, 7) - 0.5) * 0.25;
+    let c = [170 * (b + g), 124 * (b + g), 72 * (b + g)];
+    if (((x < 3 || x > 60) && (y < 3 || y > 60)) || (Math.abs(x - 8) < 2 && Math.abs(y - 8) < 2)) c = [50, 40, 30];
+    return c;
+  }),
+  4: mkTex((x, y) => {
+    let b = 98 + (nz(x, y, 8) - 0.5) * 16 + (sm(x >> 2, y >> 2, 9) - 0.5) * 18;
+    let c = [b * 0.9, b * 1.0, b * 1.18];
+    if (x % 32 === 0 || (y % 32 === 0 && y < 50)) c = [c[0] * 0.55, c[1] * 0.55, c[2] * 0.55];
+    for (const [rx, ry] of [[5, 5], [27, 5], [37, 5], [59, 5], [5, 26], [27, 26], [37, 26], [59, 26]]) if (Math.hypot(x - rx, y - ry) < 2) c = [c[0] * 1.35, c[1] * 1.35, c[2] * 1.35];
+    if (y >= 52) { const s = ((x + y) >> 3) & 1; c = s ? [230, 180, 20] : [30, 30, 32]; const n = (nz(x, y, 10) - 0.5) * 30; c = [c[0] + n, c[1] + n, c[2] + n]; }
+    return c;
+  })
+};
+const FLOORT = mkTex((x, y) => {
+  let b = 112 + (nz(x, y, 11) - 0.5) * 22 + (sm(x >> 2, y >> 2, 12) - 0.5) * 26;
+  if (x === 0 || y === 0) b -= 34;
+  if (sm(x >> 3, y >> 3, 13) > 0.78) b -= 24;
+  if (x > 28 && x < 36 && y > 20 && y < 24) b += 30;
+  return [b * 0.98, b, b * 1.04];
+});
+const CEILT = mkTex((x, y) => {
+  let b = 62 + (nz(x, y, 14) - 0.5) * 14;
+  if (x % 32 < 3 || y % 32 < 3) b -= 22;
+  if ((x % 32 === 8 || x % 32 === 24) && (y % 32 === 8 || y % 32 === 24)) b += 30;
+  return [b * 0.96, b, b * 1.08];
+});
+
+/* ---------- sprite sheets: soldiers and medkit ---------- */
+const SPW = 80, SPH = 128;
+function dkn(ctx, a) { ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = 'rgba(8,10,20,' + a + ')'; ctx.fillRect(0, 0, SPW, SPH); ctx.globalCompositeOperation = 'source-over'; }
+function gx(ctx, x0, x1, c0, c1) { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, c0); g.addColorStop(1, c1); return g; }
+function drawSoldier(col, dark, frame) {
+  const cv2 = document.createElement('canvas'); cv2.width = SPW; cv2.height = SPH; const c = cv2.getContext('2d');
+  const tc = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')', td = 'rgb(' + (col[0] * .55 | 0) + ',' + (col[1] * .55 | 0) + ',' + (col[2] * .55 | 0) + ')';
+  const lg = frame ? 4 : -4;
+  // legs
+  c.fillStyle = gx(c, 20, 38, '#4a5640', '#2b3326'); c.fillRect(20, 78, 18, 40 + lg);
+  c.fillStyle = gx(c, 42, 60, '#4a5640', '#2b3326'); c.fillRect(42, 78, 18, 40 - lg);
+  c.fillStyle = '#16181c'; c.fillRect(19, 114 + lg, 20, 14 - lg); c.fillRect(41, 114 - lg, 20, 14 + lg);
+  c.fillStyle = '#242a20'; c.fillRect(19, 94, 20, 6); c.fillRect(41, 94, 20, 6);
+  // arms (behind torso)
+  c.fillStyle = gx(c, 6, 18, '#566248', '#3a4430'); c.fillRect(6, 40, 13, 34);
+  c.fillStyle = gx(c, 62, 76, '#4a5640', '#2b3326'); c.fillRect(62, 40, 13, 30);
+  // torso and vest
+  c.fillStyle = gx(c, 16, 64, '#566248', '#33402b'); c.fillRect(16, 36, 48, 44);
+  c.fillStyle = gx(c, 20, 60, '#2c3138', '#14171c'); c.fillRect(20, 40, 40, 34);
+  c.fillStyle = tc; c.fillRect(20, 40, 40, 6); c.fillRect(34, 46, 12, 28);
+  c.fillStyle = td; c.fillRect(20, 46, 14, 4); c.fillRect(46, 46, 14, 4);
+  c.fillStyle = '#0f1115'; c.fillRect(22, 62, 8, 10); c.fillRect(50, 62, 8, 10); c.fillRect(16, 76, 48, 5);
+  // rifle across body
+  c.fillStyle = '#1a1c20'; c.fillRect(26, 56, 52, 6); c.fillStyle = '#2d3036'; c.fillRect(54, 54, 20, 3); c.fillRect(26, 62, 12, 10);
+  c.fillStyle = '#d7b690'; c.fillRect(64, 58, 8, 7); c.fillRect(8, 68, 10, 7);
+  // head and helmet
+  c.fillStyle = gx(c, 28, 52, '#e0b88e', '#b88c66'); c.beginPath(); c.ellipse(40, 20, 11, 13, 0, 0, 7); c.fill();
+  c.fillStyle = gx(c, 24, 56, '#4a5640', '#262e20'); c.beginPath(); c.ellipse(40, 14, 15, 12, 0, Math.PI, 0); c.fill(); c.fillRect(25, 12, 30, 6);
+  c.fillStyle = tc; c.fillRect(25, 15, 30, 3);
+  c.fillStyle = 'rgba(20,24,34,.92)'; c.fillRect(29, 18, 22, 6); c.fillStyle = 'rgba(160,200,255,.4)'; c.fillRect(31, 19, 8, 2);
+  c.fillStyle = '#9a7656'; c.fillRect(34, 29, 12, 5);
+  c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 1; c.strokeRect(16.5, 36.5, 47, 43);
+  if (dark > 0) dkn(c, dark);
+  return cv2;
+}
+const SOL = {};
+function soldier(colIdx, lv, frame) { const k = colIdx + '_' + lv + '_' + frame; return SOL[k] || (SOL[k] = drawSoldier(COLORS[colIdx], [0, 0.32, 0.58][lv], frame)); }
+const MEDK = (() => {
+  const cv2 = document.createElement('canvas'); cv2.width = 64; cv2.height = 64; const c = cv2.getContext('2d');
+  c.fillStyle = gx(c, 6, 58, '#f4f6f8', '#bcc4cc'); c.fillRect(6, 14, 52, 40);
+  c.fillStyle = '#7c868f'; c.fillRect(6, 14, 52, 4); c.fillRect(24, 8, 16, 7);
+  c.fillStyle = '#d62839'; c.fillRect(26, 22, 12, 28); c.fillRect(18, 30, 28, 12);
+  c.strokeStyle = '#4a525a'; c.lineWidth = 2; c.strokeRect(6, 14, 52, 40);
+  return cv2;
+})();
+
+/* ---------- first-person gun models (pre-rendered, barrel pointing up) ---------- */
+const GW = 360, GH = 520;
+const GUNTIP = [[180, 70], [172, 20], [180, 20], [164, 4]];
+function metal(c, x, y, w, h, a, b) { const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, a); g.addColorStop(0.45, b); g.addColorStop(1, a); c.fillStyle = g; c.fillRect(x, y, w, h); }
+function hand(c, x, y, w, h) { const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#6b4a34'); g.addColorStop(0.5, '#d4a47c'); g.addColorStop(1, '#8a6040'); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, w, h, 18); c.fill(); }
+function sleeve(c, x, w) { metal(c, x, 400, w, 130, '#242a22', '#46523d'); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x, 400, w, 6); }
+const GUNS = WEAPONS.map((wp, i) => {
+  const cv2 = document.createElement('canvas'); cv2.width = GW; cv2.height = GH; const c = cv2.getContext('2d');
+  c.lineJoin = 'round';
+  if (i === 0) { // pistol
+    metal(c, 160, 70, 40, 190, '#15171b', '#555c66'); metal(c, 168, 60, 24, 24, '#0e0f12', '#2f333a');
+    c.fillStyle = '#d8d8d8'; c.fillRect(176, 52, 8, 10); c.fillStyle = '#0a0a0c'; c.fillRect(160, 250, 40, 8);
+    metal(c, 156, 255, 48, 150, '#17191d', '#3a3f48'); c.fillStyle = 'rgba(255,255,255,.07)'; for (let k = 0; k < 9; k++) c.fillRect(160, 270 + k * 14, 40, 2);
+    hand(c, 126, 290, 108, 150);
+  } else if (i === 1) { // SMG
+    metal(c, 150, 110, 60, 210, '#15171b', '#4a5059'); metal(c, 164, 40, 32, 90, '#0e0f12', '#2c3036');
+    c.fillStyle = '#0a0a0c'; for (let k = 0; k < 6; k++) c.fillRect(172, 52 + k * 12, 16, 4);
+    metal(c, 140, 150, 12, 40, '#a0222b', '#e5484d'); metal(c, 168, 320, 26, 110, '#17191d', '#3a3f48');
+    metal(c, 150, 318, 60, 40, '#101216', '#2f333a'); hand(c, 124, 330, 112, 120); hand(c, 140, 160, 80, 90);
+  } else if (i === 2) { // shotgun
+    metal(c, 170, 20, 20, 300, '#0e0f12', '#4b515a'); metal(c, 160, 120, 40, 60, '#15171b', '#3d424a');
+    metal(c, 138, 190, 84, 70, '#3b2616', '#8a5a34'); metal(c, 150, 290, 60, 150, '#17191d', '#3a3f48');
+    c.fillStyle = '#e8e8e8'; c.fillRect(177, 10, 6, 10); hand(c, 128, 200, 104, 70); hand(c, 126, 340, 108, 120);
+  } else { // sniper with scope
+    metal(c, 172, 30, 16, 260, '#0e0f12', '#454b54'); metal(c, 164, 8, 32, 70, '#0a0a0c', '#2a2d33');
+    metal(c, 156, 280, 48, 150, '#17191d', '#3a3f48'); metal(c, 120, 110, 120, 24, '#101216', '#2f333a');
+    const g = c.createRadialGradient(180, 140, 6, 180, 140, 40); g.addColorStop(0, '#9bd0ff'); g.addColorStop(1, '#10151f');
+    c.fillStyle = g; c.beginPath(); c.arc(180, 120, 34, 0, 7); c.fill(); metal(c, 150, 120, 60, 90, '#0e0f12', '#3d424a');
+    hand(c, 132, 330, 96, 130);
+  }
+  sleeve(c, 112, 136);
+  return cv2;
+});
+
+/* ---------- renderer ---------- */
+let compact = false, RH = 200, bufCv, bctx, img, u32, dirX = 1, dirY = 0, plX = 0, plY = 0.74, hz = 250, shakeT = 0;
+let fxs = [], decals = [];
+function shade(c, f) { return 'rgb(' + Math.round(c[0] * f) + ',' + Math.round(c[1] * f) + ',' + Math.round(c[2] * f) + ')'; }
+function resize() {
+  const r = stage.getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio || 1, 2); compact = r.height < 330; stage.classList.toggle('compact', compact);
+  W = Math.max(280, Math.floor(r.width * dpr)); H = Math.max(200, Math.floor(r.height * dpr));
+  cv.width = W; cv.height = H;
+  ncols = clamp(Math.round(r.width / 1.8), 240, 480); RH = Math.max(120, Math.round(ncols * H / W)); cw = W / ncols;
+  zbuf = new Float32Array(ncols);
+  bufCv = document.createElement('canvas'); bufCv.width = ncols; bufCv.height = RH; bctx = bufCv.getContext('2d');
+  img = bctx.createImageData(ncols, RH); u32 = new Uint32Array(img.data.buffer);
+}
+function impactAt(x, y, z, enemy) {
+  if (!enemy) { decals.push({ x, y, z }); if (decals.length > 90) decals.shift(); }
+  for (let i = 0; i < (enemy ? 7 : 8); i++) {
+    const a = Math.random() * 6.283, s = 0.6 + Math.random() * 1.6;
+    fxs.push({ x, y, z, vx: Math.cos(a) * s * 0.5, vy: Math.sin(a) * s * 0.5, vz: Math.random() * 1.6, life: 0.35 + Math.random() * 0.35, max: 0.7, size: enemy ? 0.016 : 0.012 + Math.random() * 0.02, col: enemy ? (i % 2 ? '#ff7a3d' : '#ffd23f') : (i % 3 ? '#b9b6ac' : '#ffcf5a') });
+  }
+}
+function updateFx(dt) {
+  for (const p of fxs) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vz -= 4.5 * dt; p.life -= dt; if (p.z < 0) { p.z = 0; p.vz *= -0.3; p.vx *= 0.5; p.vy *= 0.5; } }
+  fxs = fxs.filter(p => p.life > 0);
+}
+function proj(x, y) {
+  const sx = x - P.x, sy = y - P.y, inv = 1 / (plX * dirY - dirX * plY);
+  return [inv * (dirY * sx - dirX * sy), inv * (-plY * sx + plX * sy)];
+}
+function render() {
+  const zoom = WEAPONS[P.w].zoom, asp = W / H, base = asp >= 1.3 ? 0.74 : asp <= 0.65 ? 0.95 : 0.74 + (1.3 - asp) / 0.65 * 0.21, planeLen = base * zoom;
+  dirX = Math.cos(P.a); dirY = Math.sin(P.a); plX = -dirY * planeLen; plY = dirX * planeLen;
+  fpx = (W / 2) / planeLen; const fb = ncols / 2 / planeLen, hzb = RH * (0.5 + P.pitch); hz = H * (0.5 + P.pitch);
+  const boost = 1 + Math.max(0, P.flash) * 7, NC = ncols;
+  for (let y = 0; y < RH; y++) {
+    const p = y + 0.5 - hzb, ceil = p < 0, ap = Math.abs(p) + 0.001, rowD = 0.5 * fb / ap, row = y * NC;
+    if (rowD > 24) { const v = 0xFF0C0D10; for (let x = 0; x < NC; x++) u32[row + x] = v; continue; }
+    const f0x = P.x + rowD * (dirX - plX), f0y = P.y + rowD * (dirY - plY), sx = rowD * 2 * plX / NC, sy = rowD * 2 * plY / NC;
+    const tex = ceil ? CEILT : FLOORT, fade = clamp(1.15 - rowD * 0.028, 0.25, 1) * boost * (ceil ? 0.9 : 1);
+    for (let x = 0; x < NC; x++) {
+      const fx = f0x + sx * x, fy = f0y + sy * x;
+      let li = ((fy * LR) | 0), lj = ((fx * LR) | 0); if (li < 0) li = 0; else if (li >= LN) li = LN - 1; if (lj < 0) lj = 0; else if (lj >= LN) lj = LN - 1;
+      const idx = li * LN + lj;
+      if (ceil && lampMask[idx]) { u32[row + x] = 0xFFD6F4FF; continue; }
+      const L = lm[idx] * fade, c = tex[(((fy * 64) & 63) << 6) + ((fx * 64) & 63)];
+      let r = (c & 255) * L, g = ((c >> 8) & 255) * L, b = ((c >> 16) & 255) * L;
+      u32[row + x] = 0xFF000000 | ((b > 255 ? 255 : b) << 16) | ((g > 255 ? 255 : g) << 8) | (r > 255 ? 255 : r);
+    }
+  }
+  for (let i = 0; i < NC; i++) {
+    const cx = 2 * (i + 0.5) / NC - 1, rdx = dirX + plX * cx, rdy = dirY + plY * cx, r = cast(P.x, P.y, rdx, rdy);
+    const d = Math.max(0.05, r.d); zbuf[i] = d;
+    const lineH = fb / d, y0 = hzb - lineH / 2, tex = TEX[r.t];
+    let tx = (r.wx * 64) | 0; if ((r.side === 0 && rdx > 0) || (r.side === 1 && rdy < 0)) tx = 63 - tx;
+    const L0 = lightAt(P.x + rdx * (d - 0.1), P.y + rdy * (d - 0.1)) * (r.side ? 0.82 : 1) * boost * clamp(1.25 - d * 0.02, 0.35, 1);
+    const step = 64 / lineH, ys = Math.max(0, Math.ceil(y0)), ye = Math.min(RH - 1, Math.floor(y0 + lineH));
+    let tp = (ys - y0) * step;
+    for (let y = ys; y <= ye; y++) {
+      const c = tex[((tp & 63) << 6) + tx]; tp += step;
+      const t = (y - y0) / lineH * 2 - 1, ao = L0 * (1 - 0.3 * t * t * t * t);
+      let rr = (c & 255) * ao, gg = ((c >> 8) & 255) * ao, bb = ((c >> 16) & 255) * ao;
+      u32[y * NC + i] = 0xFF000000 | ((bb > 255 ? 255 : bb) << 16) | ((gg > 255 ? 255 : gg) << 8) | (rr > 255 ? 255 : rr);
+    }
+  }
+  bctx.putImageData(img, 0, 0);
+  ctx.save();
+  if (!reduce && (P.hurt > 0 || P.recoil > 0.5)) ctx.translate((Math.random() - 0.5) * (P.hurt * 14 + P.recoil * 3) * dpr, (Math.random() - 0.5) * (P.hurt * 14 + P.recoil * 3) * dpr);
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(bufCv, 0, 0, W, H);
+  drawDecals(); drawFx();
+  const list = others.filter(e => e.alive).map(e => { e.dist = Math.hypot(e.x - P.x, e.y - P.y); return e; });
+  for (const p of PACKS) if (p.t <= 0) list.push({ pack: true, x: p.x, y: p.y, dist: Math.hypot(p.x - P.x, p.y - P.y) });
+  list.sort((a, b) => b.dist - a.dist);
+  for (const e of list) sprite(e, boost);
+  ctx.restore();
+  viewmodel();
+  const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (P.hp < 35 && P.alive) { ctx.fillStyle = 'rgba(120,0,10,' + (0.12 + 0.08 * Math.sin(clock * 6)).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
+}
+function drawDecals() {
+  for (const d of decals) {
+    const [tx, ty] = proj(d.x, d.y); if (ty < 0.3) continue;
+    const scr = (W / 2) * (1 + tx / ty), size = fpx / ty, c = Math.floor(scr / cw);
+    if (c < 0 || c >= ncols || zbuf[c] < ty - 0.2) continue;
+    const y = hz + (0.5 - d.z) * size, r = Math.max(1, size * 0.03);
+    ctx.fillStyle = 'rgba(15,15,18,.85)'; ctx.beginPath(); ctx.ellipse(scr, y, r, r, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = r * 0.8; ctx.stroke();
+  }
+}
+function drawFx() {
+  for (const p of fxs) {
+    const [tx, ty] = proj(p.x, p.y); if (ty < 0.25) continue;
+    const scr = (W / 2) * (1 + tx / ty), size = fpx / ty, c = Math.floor(scr / cw);
+    if (c < 0 || c >= ncols || zbuf[c] < ty - 0.05) continue;
+    const s = Math.max(1.5 * dpr, p.size * size);
+    ctx.globalAlpha = clamp(p.life / p.max * 1.5, 0, 1); ctx.fillStyle = p.col; ctx.fillRect(scr - s / 2, hz + (0.5 - p.z) * size - s / 2, s, s);
+  }
+  ctx.globalAlpha = 1;
+}
+function sprite(e, boost) {
+  const [tx, ty] = proj(e.x, e.y);
+  if (ty < 0.2) return;
+  const scr = (W / 2) * (1 + tx / ty), size = fpx / ty;
+  const cc = clamp(Math.floor(scr / cw), 0, ncols - 1);
+  if (e.pack) {
+    const w = size * 0.5, h = size * 0.4, y = hz + (0.5 - 0.4 - Math.sin(clock * 3) * 0.03) * size;
+    const x0 = scr - w / 2, c0 = Math.max(0, Math.floor(x0 / cw)), c1 = Math.min(ncols - 1, Math.floor((x0 + w) / cw));
+    for (let c = c0; c <= c1; c++) { if (zbuf[c] < ty) continue; const u = ((c + 0.5) * cw - x0) / w; if (u < 0 || u > 1) continue; ctx.drawImage(MEDK, Math.min(63, Math.floor(u * 64)), 0, 1, 64, c * cw, y, cw + 0.6, h); }
+    return;
+  }
+  const sw = size * 0.625, x0 = scr - sw / 2, x1 = scr + sw / 2, top = hz - 0.5 * size;
+  if (zbuf[cc] >= ty) { ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(scr, hz + 0.5 * size, sw * 0.55, size * 0.05, 0, 0, 7); ctx.fill(); }
+  const L = lightAt(e.x, e.y) * boost, lv = L > 0.7 ? 0 : L > 0.38 ? 1 : 2, ci = Math.max(0, COLORS.indexOf(e.col));
+  const sheet = soldier(ci, lv, e.mv ? (Math.floor(clock * 6 + (e.ph || 0)) & 1) : 0);
+  const c0 = Math.max(0, Math.floor(x0 / cw)), c1 = Math.min(ncols - 1, Math.floor(x1 / cw));
+  let vis = false;
+  for (let c = c0; c <= c1; c++) {
+    if (zbuf[c] < ty) continue;
+    const u = ((c + 0.5) * cw - x0) / (x1 - x0); if (u < 0 || u > 1) continue;
+    vis = true; ctx.drawImage(sheet, Math.min(SPW - 1, Math.floor(u * SPW)), 0, 1, SPH, c * cw, top, cw + 0.6, size);
+  }
+  if (!vis) return;
+  if (e.flash > 0 && zbuf[cc] >= ty) { const fx = scr + sw * 0.42, fy = hz + (0.5 - 0.62) * size, g = ctx.createRadialGradient(fx, fy, 1, fx, fy, size * 0.16); g.addColorStop(0, 'rgba(255,240,170,1)'); g.addColorStop(1, 'rgba(255,140,40,0)'); ctx.fillStyle = g; ctx.fillRect(fx - size * 0.16, fy - size * 0.16, size * 0.32, size * 0.32); }
+  if (ty < 16 && zbuf[cc] >= ty) {
+    const fs = Math.max(11, Math.round(13 * dpr)), y = hz + (0.5 - 1.12) * size, bwid = Math.max(40 * dpr, sw);
+    ctx.font = '700 ' + fs + 'px Rajdhani, Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 4 * dpr;
+    ctx.fillStyle = '#fff'; ctx.fillText(e.name, scr, y - 7 * dpr); ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(scr - bwid / 2 - 1, y - 1, bwid + 2, 6 * dpr + 2);
+    ctx.fillStyle = e.hp > 40 ? '#4ade80' : '#ef4444'; ctx.fillRect(scr - bwid / 2, y, bwid * clamp(e.hp / 100, 0, 1), 6 * dpr);
+  }
+}
+function viewmodel() {
+  const asp = W / H, wp = WEAPONS[P.w], g = GUNS[P.w];
+  if (wp.zoom < 1 && P.alive) {
+    const R = H * 0.44; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.moveTo(W / 2 + R, H / 2); ctx.arc(W / 2, H / 2, R, 0, Math.PI * 2); ctx.fill('evenodd');
+    ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.lineWidth = 1.5 * dpr; ctx.beginPath(); ctx.moveTo(W / 2 - R, H / 2); ctx.lineTo(W / 2 + R, H / 2); ctx.moveTo(W / 2, H / 2 - R); ctx.lineTo(W / 2, H / 2 + R); ctx.stroke();
+    return;
+  }
+  const s = Math.min(H / 640, W / 540), rp = P.reload > 0 ? 1 - P.reload / wp.rel : 0, dip = Math.sin(rp * Math.PI);
+  const bx = W * (asp < 1 ? 0.66 : 0.7) + Math.sin(P.bob) * 8 * s, by = H + 40 * s + Math.abs(Math.cos(P.bob)) * 7 * s + P.recoil * 30 * s + dip * 260 * s;
+  ctx.save(); ctx.translate(bx, by); ctx.rotate(-0.14 - dip * 0.4 + P.recoil * 0.03); ctx.scale(s, s);
+  ctx.drawImage(g, -GW / 2, -GH);
+  if (P.flash > 0) {
+    const t = GUNTIP[P.w], fx = t[0] - GW / 2, fy = t[1] - GH, gr = ctx.createRadialGradient(fx, fy, 4, fx, fy, 120);
+    gr.addColorStop(0, 'rgba(255,250,200,1)'); gr.addColorStop(0.3, 'rgba(255,190,70,.8)'); gr.addColorStop(1, 'rgba(255,120,20,0)');
+    ctx.fillStyle = gr; ctx.fillRect(fx - 130, fy - 130, 260, 260);
+  }
+  ctx.restore();
+}
+
+/* ---------- audio ---------- */
+let ac = null;
+function audio() { try { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); } if (ac && ac.state === 'suspended') ac.resume(); if (ac) musicStart(); } catch (e) {} }
+function tone(f1, f2, d, type, v) {
+  if (!ac) return;
+  try {
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'square'; o.frequency.setValueAtTime(f1, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v || 0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+  } catch (e) {}
+}
+
+/* ---------- background music (original, synthesized live) ---------- */
+let musicOn = true, mg = null, mTimer = 0, mStep = 0, mNext = 0, mNoise = null, mDelay = null;
+try { musicOn = localStorage.getItem('at_music') !== '0'; } catch (e) {}
+const M_BPM = 104, M_STEP = 60 / M_BPM / 4;
+const M_CH = [[220, 261.63, 329.63], [174.61, 220, 261.63], [261.63, 329.63, 392], [196, 246.94, 293.66]];
+const M_BASS = [55, 43.65, 65.41, 49];
+function musicStart() {
+  if (mTimer || !ac) return;
+  mg = ac.createGain(); mg.gain.value = musicOn ? 0.35 : 0; mg.connect(ac.destination);
+  mDelay = ac.createDelay(1); mDelay.delayTime.value = M_STEP * 3;
+  const fb = ac.createGain(); fb.gain.value = 0.32; const dg = ac.createGain(); dg.gain.value = 0.5;
+  mDelay.connect(fb); fb.connect(mDelay); mDelay.connect(dg); dg.connect(mg);
+  mNoise = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.3), ac.sampleRate);
+  const d = mNoise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  mNext = ac.currentTime + 0.1; mStep = 0;
+  mTimer = setInterval(musicTick, 90);
+}
+function mNote(type, f, t, dur, v, lp, send) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  let n = o; if (lp) { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; o.connect(fl); n = fl; }
+  n.connect(g); g.connect(mg); if (send) g.connect(mDelay); o.start(t); o.stop(t + dur + 0.05);
+}
+function mNz(t, dur, v, type, f) {
+  const s = ac.createBufferSource(); s.buffer = mNoise; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f;
+  const g = ac.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(mg); s.start(t); s.stop(t + dur + 0.02);
+}
+function musicTick() {
+  if (!ac || ac.state !== 'running') { if (ac) mNext = Math.max(mNext, ac.currentTime + 0.1); return; }
+  while (mNext < ac.currentTime + 0.35) { musicStep(mStep++, mNext); mNext += M_STEP; }
+}
+function musicStep(n, t) {
+  const st = n % 16, bar = Math.floor(n / 16) % 4, ch = M_CH[bar], hard = mode !== 'menu';
+  if (st === 0) for (const f of ch) { mNote('triangle', f / 2, t, M_STEP * 16, hard ? 0.05 : 0.07, 900, false); mNote('triangle', f / 2 * 1.004, t, M_STEP * 16, hard ? 0.04 : 0.06, 900, false); }
+  const arp = [0, 1, 2, 1, 2, 1, 0, 2][st % 8];
+  if (st % 2 === 0) mNote('sine', ch[arp] * 2, t, M_STEP * 3, hard ? 0.07 : 0.1, 0, true);
+  if (!hard) { if (st === 0 || st === 8) mNote('sine', M_BASS[bar], t, M_STEP * 7, 0.2, 0, false); return; }
+  if (st % 4 === 0) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13);
+    g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(g); g.connect(mg); o.start(t); o.stop(t + 0.2); }
+  if (st === 4 || st === 12) mNz(t, 0.14, 0.14, 'bandpass', 1800);
+  if (st % 2 === 1) mNz(t, 0.04, 0.05, 'highpass', 7000); else if (st % 4 === 2) mNz(t, 0.07, 0.07, 'highpass', 7000);
+  if ([0, 3, 6, 8, 11, 14].includes(st)) mNote('sawtooth', M_BASS[bar] * (st === 6 || st === 14 ? 2 : 1), t, M_STEP * 2.2, 0.22, 380, false);
+}
+window.__mus = () => ({ ac, mg, mStep, musicOn });
+function setMusic(on) {
+  musicOn = on; try { localStorage.setItem('at_music', on ? '1' : '0'); } catch (e) {}
+  if (mg) mg.gain.setTargetAtTime(on ? 0.35 : 0, ac.currentTime, 0.05);
+  const b = $('bmus'); if (b) b.textContent = 'Music: ' + (on ? 'ON' : 'OFF');
+}
+document.addEventListener('pointerdown', audio, { once: true });
+document.addEventListener('keydown', audio, { once: true });
+document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
+let noiseBuf = null;
+function gun(w, vol) {
+  if (!ac || vol < 0.04) return;
+  try {
+    if (!noiseBuf) { noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.7), ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = ac.currentTime, p = [{ f: 2600, d: 0.16, g: 0.5, a: 170, b: 40, c: 0.16 }, { f: 3600, d: 0.09, g: 0.35, a: 220, b: 60, c: 0.09 }, { f: 1500, d: 0.3, g: 0.7, a: 120, b: 35, c: 0.3 }, { f: 1100, d: 0.5, g: 0.8, a: 90, b: 28, c: 0.45 }][w];
+    const s = ac.createBufferSource(); s.buffer = noiseBuf; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(p.f, t); f.frequency.exponentialRampToValueAtTime(300, t + p.d);
+    const g = ac.createGain(); g.gain.setValueAtTime(p.g * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + p.d);
+    s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t); s.stop(t + p.d + 0.05);
+    const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(p.a, t); o.frequency.exponentialRampToValueAtTime(p.b, t + p.c);
+    og.gain.setValueAtTime(0.6 * vol, t); og.gain.exponentialRampToValueAtTime(0.001, t + p.c); o.connect(og); og.connect(ac.destination); o.start(t); o.stop(t + p.c + 0.02);
+  } catch (e) {}
+}
+function shotSound(w, vol) { gun(w, vol); }
+
+/* ---------- entities ---------- */
+function newEnt(name, col, bot) {
+  return { id: Math.random().toString(36).slice(2, 8), name, col, bot: !!bot, remote: false, team: -1, ph: Math.random() * 9, mv: false, x: 12, y: 12, a: 0, hp: 100, alive: true, w: 0, k: 0, d: 0, flash: 0, cd: 0, respawnT: 0, react: 0, seen: false, strafe: 1, strafeT: 0, wp: null, stuck: 0 };
+}
+function resetAmmo(e) { e.ammo = WEAPONS.map(w => w.mag); }
+function spawnPoint(e) {
+  if (fmt !== 'ffa' && e.team >= 0) {
+    const mem = [P].concat(others).filter(o => o.team === e.team).sort((a, b) => String(keyOf(a)).localeCompare(String(keyOf(b)))), sp = TSP[e.team];
+    return sp[Math.max(0, mem.indexOf(e)) % sp.length];
+  }
+  let best = SPAWNS[0], bd = -1;
+  for (const s of SPAWNS) {
+    let m = 99;
+    for (const o of [P].concat(others)) if (o !== e && o.alive) m = Math.min(m, Math.hypot(o.x - s[0], o.y - s[1]));
+    m += Math.random() * 4;
+    if (m > bd) { bd = m; best = s; }
+  }
+  return best;
+}
+function respawnEnt(e) {
+  const s = spawnPoint(e); e.x = s[0]; e.y = s[1]; e.a = Math.atan2(12 - s[1], 12 - s[0]);
+  e.hp = 100; e.alive = true; e.cd = 0.3; resetAmmo(e);
+  if (e === P) { P.pitch = 0; P.reload = 0; P.respawn = 0; P.w = 0; }
+  else if (e.bot) { e.w = Math.random() < 0.2 ? 3 : Math.floor(Math.random() * 3); e.seen = false; e.wp = null; }
+}
+const blocked = (x, y) => solid(x - PR, y - PR) || solid(x + PR, y - PR) || solid(x - PR, y + PR) || solid(x + PR, y + PR);
+function moveEnt(e, dx, dy) {
+  if (!blocked(e.x + dx, e.y)) e.x += dx;
+  if (!blocked(e.x, e.y + dy)) e.y += dy;
+}
+const DIFF = { 0: { turn: 2.2, acc: 0.32, rofm: 1.9, react: 0.65, dm: 0.7, name: 'Aasaan' }, 1: { turn: 3.6, acc: 0.52, rofm: 1.35, react: 0.4, dm: 0.85, name: 'Normal' }, 2: { turn: 5.6, acc: 0.72, rofm: 1.0, react: 0.2, dm: 1, name: 'Mushkil' } };
+let cfg = { bots: 3, diff: 1, fmt: 'ffa' };
+let fmt = 'ffa', roundWins = [0, 0], roundNo = 0, roundState = 'live', breakT = 0, roundT = 90;
+const TEAMCOL = [COLORS[1], COLORS[0]], WINS = { '1v1': 5, '2v2': 3 };
+const TSP = [[[2.5, 2.5], [2.5, 21.5], [4.5, 12], [4.5, 7]], [[21.5, 2.5], [21.5, 21.5], [19.5, 12], [19.5, 16.5]]];
+const keyOf = o => (o === P ? ((net.active && net.me()) || 'p') : (o.peer || o.id));
+const BOTNAMES = ['Bholu', 'Chintu', 'Pappu', 'Gudiya', 'Rocky'];
+
+/* ---------- combat ---------- */
+function addFeed(a, b, w) { feed.push({ a, b, w, t: 5 }); if (feed.length > 5) feed.shift(); }
+function say(t) { banner = t; bannerT = 2; }
+function killEnt(v, k, w) {
+  v.alive = false; v.d++; if (k && k !== v) k.k++;
+  addFeed(k ? k.name : '?', v.name, WEAPONS[w || 0].name);
+  const rs = fmt === 'ffa' ? 2.5 : 1e9;
+  if (v === P) { P.respawn = rs; say((k ? k.name : 'Koi') + ' ne maara'); if (net.active) net.sendKill(k, w); }
+  else if (v.bot) v.respawnT = rs;
+  if (k === P) { P.hitm = 0.35; tone(1000, 1500, 0.1, 'triangle', 0.08); }
+  checkEnd();
+}
+function hurtP(dmg, by, w) {
+  if (!P.alive || ended) return;
+  P.hp -= dmg; P.hurt = 1; tone(150, 70, 0.15, 'sawtooth', 0.08);
+  if (P.hp <= 0) killEnt(P, by, w);
+}
+function applyDamage(t, dmg, head, w) {
+  if (fmt !== 'ffa' && t.team === P.team) return;
+  if (t.remote) { net.sendHit(t, Math.round(dmg)); P.hitm = head ? 0.5 : 0.3; tone(head ? 1400 : 900, 700, 0.06, 'triangle', 0.06); return; }
+  t.hp -= dmg; P.hitm = head ? 0.5 : 0.3; tone(head ? 1400 : 900, 700, 0.06, 'triangle', 0.06);
+  if (t.hp <= 0 && t.alive) killEnt(t, P, w);
+}
+function playerFire() {
+  const wp = WEAPONS[P.w];
+  if (!P.alive || ended || P.reload > 0 || P.cd > 0) return;
+  if (P.ammo[P.w] <= 0) { startReload(); return; }
+  P.ammo[P.w]--; P.cd = wp.rof; P.recoil = 1; P.flash = 0.06; shotSound(P.w, 1);
+  const slope = P.pitch * H / fpx;
+  for (let i = 0; i < wp.pel; i++) {
+    const ang = P.a + (Math.random() - 0.5) * 2 * wp.spread, sl = slope + (Math.random() - 0.5) * wp.spread * 1.4;
+    const dx = Math.cos(ang), dy = Math.sin(ang), wd = cast(P.x, P.y, dx, dy).d;
+    let best = null, bt = wd;
+    for (const e of others) {
+      if (!e.alive || (fmt !== 'ffa' && e.team === P.team)) continue;
+      const rx = e.x - P.x, ry = e.y - P.y, t = rx * dx + ry * dy;
+      if (t <= 0 || t >= bt) continue;
+      if (Math.abs(rx * dy - ry * dx) > PR) continue;
+      const h = 0.5 + t * sl;
+      if (h < 0 || h > 1.03) continue;
+      best = e; bt = t; best.hh = h;
+    }
+    if (best) { const head = best.hh > 0.74; impactAt(P.x + dx * bt, P.y + dy * bt, best.hh, true); applyDamage(best, wp.dmg * (head ? 2 : 1), head, P.w); }
+    else if (wd < 40) impactAt(P.x + dx * (wd - 0.04), P.y + dy * (wd - 0.04), clamp(0.5 + wd * sl, 0.02, 0.98), false);
+  }
+  if (net.active) net.shot++;
+  if (P.ammo[P.w] <= 0) startReload();
+}
+function startReload() {
+  if (P.reload > 0 || P.ammo[P.w] >= WEAPONS[P.w].mag) return;
+  P.reload = WEAPONS[P.w].rel; tone(300, 500, 0.1, 'triangle', 0.04);
+}
+function setWeapon(i) { if (i === P.w || i < 0 || i > 3) return; P.w = i; P.reload = 0; P.cd = 0.25; tone(600, 800, 0.05, 'triangle', 0.04); }
+
+/* ---------- bots ---------- */
+function botThink(b, dt) {
+  if (!b.alive) { b.respawnT -= dt; if (b.respawnT <= 0 && !ended && fmt === 'ffa') respawnEnt(b); return; }
+  const D = DIFF[cfg.diff], wp = WEAPONS[b.w];
+  b.flash -= dt; b.cd -= dt; b.strafeT -= dt;
+  let tg = null, bd = 99;
+  for (const t of [P].concat(others)) {
+    if (t === b || !t.alive || (fmt !== 'ffa' && t.team === b.team)) continue;
+    const d = Math.hypot(t.x - b.x, t.y - b.y);
+    if (d < bd && los(b.x, b.y, t.x, t.y)) { bd = d; tg = t; }
+  }
+  const angTo = (x, y) => Math.atan2(y - b.y, x - b.x);
+  const turnTo = (ang, rate) => { let df = ang - b.a; df = Math.atan2(Math.sin(df), Math.cos(df)); b.a += clamp(df, -rate * dt, rate * dt); return Math.abs(df); };
+  let fwd = 0, side = 0;
+  if (tg) {
+    if (!b.seen) { b.seen = true; b.react = D.react; }
+    b.react -= dt;
+    const err = turnTo(angTo(tg.x, tg.y), D.turn);
+    if (b.strafeT <= 0) { b.strafe = Math.random() < 0.5 ? -1 : 1; b.strafeT = 0.6 + Math.random() * 1.2; }
+    side = b.strafe * 0.7; fwd = bd > 8 ? 0.8 : bd < 3.5 ? -0.8 : 0;
+    if (err < 0.12 && b.cd <= 0 && b.react <= 0 && bd < 16) {
+      b.cd = wp.rof * D.rofm + Math.random() * 0.15; b.flash = 0.08; b.ping = 1.2;
+      shotSound(b.w, clamp(1 - bd / 14, 0, 1));
+      const p = clamp(D.acc - bd * 0.018, 0.1, 0.92) * (wp.pel > 1 ? 0.55 : 1);
+      let dmg = 0;
+      for (let i = 0; i < wp.pel; i++) if (Math.random() < p) dmg += wp.dmg * (Math.random() < 0.12 ? 2 : 1);
+      dmg *= D.dm;
+      if (dmg > 0) { if (tg === P) hurtP(dmg, b, b.w); else { tg.hp -= dmg; if (tg.hp <= 0 && tg.alive) killEnt(tg, b, b.w); } }
+    }
+  } else {
+    b.seen = false;
+    if (!b.wp || Math.hypot(b.wp[0] - b.x, b.wp[1] - b.y) < 0.8 || b.stuck > 1.2) {
+      const s = SPAWNS[Math.floor(Math.random() * SPAWNS.length)];
+      b.wp = [clamp(s[0] + (Math.random() - 0.5) * 4, 2, 22), clamp(s[1] + (Math.random() - 0.5) * 4, 2, 22)]; b.stuck = 0;
+    }
+    turnTo(angTo(b.wp[0], b.wp[1]), D.turn * 0.8); fwd = 1;
+  }
+  if (b.ammo[b.w] <= 0) { b.ammo = WEAPONS.map(x => x.mag); }
+  const sp = 2.9 * dt, ox = b.x, oy = b.y;
+  moveEnt(b, (Math.cos(b.a) * fwd - Math.sin(b.a) * side) * sp, (Math.sin(b.a) * fwd + Math.cos(b.a) * side) * sp);
+  if (Math.hypot(b.x - ox, b.y - oy) < sp * 0.2) b.stuck += dt; else b.stuck = 0;
+  if (b.stuck > 0.5) { b.a += 1.6 * dt * (b.strafe); }
+  b.mv = fwd !== 0 || side !== 0;
+}
+
+/* ---------- input ---------- */
+const keys = {}; let firing = false, jx = 0, jy = 0, lockMode = 'try', dragging = false, dragMoved = 0;
+const touchUI = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+function look(dx, dy) { P.a += dx * 0.0032; P.pitch = clamp(P.pitch - dy * 0.0011, -0.22, 0.22); }
+window.addEventListener('keydown', e => {
+  if (mode === 'menu' || /INPUT/.test((e.target || {}).tagName || '')) return;
+  const k = e.code; keys[k] = true;
+  if (k === 'Tab') { showBoard = true; e.preventDefault(); }
+  if (k === 'KeyR') startReload();
+  if (k === 'KeyQ') setWeapon((P.w + 1) % 4);
+  if (k >= 'Digit1' && k <= 'Digit4') setWeapon(+k.slice(5) - 1);
+  if (k === 'Space') { firing = true; e.preventDefault(); }
+  if (k.startsWith('Arrow') || k === 'Space') e.preventDefault();
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Tab') showBoard = false; if (e.code === 'Space') firing = false; });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; firing = false; });
+document.addEventListener('mousemove', e => {
+  if (mode === 'menu') return;
+  if (document.pointerLockElement === cv) look(e.movementX, e.movementY);
+  else if (dragging && e.pointerType !== 'touch') { look(e.movementX, e.movementY); dragMoved += Math.abs(e.movementX) + Math.abs(e.movementY); }
+});
+let lookId = null, lx = 0, ly = 0;
+cv.addEventListener('pointerdown', e => {
+  if (mode === 'menu') return;
+  audio();
+  if (e.pointerType === 'touch') { if (lookId === null) { lookId = e.pointerId; lx = e.clientX; ly = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch (x) {} } return; }
+  if (e.button !== 0) return;
+  if (lockMode !== 'drag' && document.pointerLockElement !== cv) {
+    try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (x) {}
+    setTimeout(() => { if (document.pointerLockElement !== cv) lockMode = 'drag'; }, 400);
+    if (lockMode === 'try') return;
+  }
+  if (document.pointerLockElement === cv) { firing = true; }
+  else { dragging = true; dragMoved = 0; }
+});
+window.addEventListener('pointerup', e => {
+  if (e.pointerType === 'touch') { if (e.pointerId === lookId) lookId = null; return; }
+  firing = (keys.Space === true);
+  if (dragging) { dragging = false; if (dragMoved < 6) playerFire(); }
+});
+cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch' && e.pointerId === lookId) { look((e.clientX - lx) * 1.5, (e.clientY - ly) * 1.5); lx = e.clientX; ly = e.clientY; } });
+cv.addEventListener('pointercancel', e => { if (e.pointerId === lookId) lookId = null; });
+cv.addEventListener('wheel', e => { if (mode !== 'menu') setWeapon((P.w + (e.deltaY > 0 ? 1 : 3)) % 4); }, { passive: true });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+const joy = $('joy'), knob = $('knob'); let joyId = null;
+function joyMove(e) { const r = joy.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } jx = x; jy = y; knob.style.transform = 'translate(' + x * R * 0.6 + 'px,' + y * R * 0.6 + 'px)'; }
+joy.addEventListener('pointerdown', e => { joyId = e.pointerId; joy.setPointerCapture(e.pointerId); audio(); joyMove(e); });
+joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) joyMove(e); });
+const joyEnd = e => { if (e.pointerId === joyId) { joyId = null; jx = jy = 0; knob.style.transform = ''; } };
+joy.addEventListener('pointerup', joyEnd); joy.addEventListener('pointercancel', joyEnd);
+const hold = (el, on, off) => { el.addEventListener('pointerdown', e => { e.preventDefault(); audio(); on(); }); for (const t of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(t, () => off && off()); };
+hold($('bfire'), () => { firing = true; playerFire(); }, () => { firing = false; });
+hold($('brel'), startReload); hold($('bswap'), () => setWeapon((P.w + 1) % 4)); hold($('bpause'), () => toMenu());
+
+/* ---------- HUD ---------- */
+const FONT = s => '700 ' + Math.round(s * dpr) + 'px Rajdhani, Inter, system-ui, sans-serif';
+function label(t, x, y, size, col, align) {
+  ctx.font = FONT(size); ctx.textAlign = align || 'left'; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 5 * dpr; ctx.shadowOffsetY = 1 * dpr;
+  ctx.fillStyle = col || '#fff'; ctx.fillText(t, x, y); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+}
+function pill(x, y, w, h) { ctx.fillStyle = 'rgba(8,12,20,.62)'; ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.5 * dpr; ctx.beginPath(); ctx.roundRect(x, y, w, h, 8 * dpr); ctx.fill(); ctx.stroke(); }
+function participants() { return [P].concat(others).sort((a, b) => b.k - a.k || a.d - b.d); }
+function hud() {
+  const u = dpr, cx = W / 2, cy = H / 2;
+  if (P.hurt > 0) { const g = ctx.createRadialGradient(cx, cy, H * 0.25, cx, cy, H * 0.8); g.addColorStop(0, 'rgba(255,40,60,0)'); g.addColorStop(1, 'rgba(255,40,60,' + (P.hurt * 0.55).toFixed(2) + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  if (!P.alive) { ctx.fillStyle = 'rgba(20,10,30,.45)'; ctx.fillRect(0, 0, W, H); if (fmt === 'ffa') { label('Tu out hai', cx, cy - 10 * u, 44, '#ef4444', 'center'); label('Wapas aa raha hai ' + Math.max(0, P.respawn).toFixed(1) + 's', cx, cy + 22 * u, 18, '#fff', 'center'); } else if (roundState === 'wait') label('Dusri team ka intezaar...', cx, cy, 26, '#fbbf24', 'center'); else { label(roundState === 'live' ? 'Tu out hai' : 'Round khatam', cx, cy - 10 * u, 40, '#ef4444', 'center'); label('Agle round ka intezaar', cx, cy + 22 * u, 18, '#fff', 'center'); } }
+  else {
+    const sp = (6 + WEAPONS[P.w].spread * 260 + P.recoil * 8) * u;
+    ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 5 * u; ctx.beginPath();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { ctx.moveTo(cx + dx * sp, cy + dy * sp); ctx.lineTo(cx + dx * (sp + 9 * u), cy + dy * (sp + 9 * u)); }
+    ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 * u; ctx.stroke();
+    if (P.hitm > 0) { ctx.strokeStyle = P.hitm > 0.4 ? '#ff3d6e' : '#ffd23f'; ctx.lineWidth = 3 * u; const a = 9 * u, b = 17 * u; ctx.beginPath(); for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { ctx.moveTo(cx + sx * a, cy + sy * a); ctx.lineTo(cx + sx * b, cy + sy * b); } ctx.stroke(); }
+  }
+  // health + ammo
+  const bw = Math.min(220 * u, W * 0.34), bx = 12 * u, by = touchUI ? (compact ? 48 : 66) * u : H - 30 * u;
+  pill(bx, by - 4 * u, bw + 16 * u, 26 * u);
+  ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.roundRect(bx + 8 * u, by + 1 * u, bw, 14 * u, 7 * u); ctx.fill();
+  ctx.fillStyle = P.hp > 40 ? '#4ade80' : '#ef4444'; ctx.beginPath(); ctx.roundRect(bx + 8 * u, by + 1 * u, Math.max(0, bw * P.hp / 100), 14 * u, 7 * u); ctx.fill();
+  const wp = WEAPONS[P.w];
+  if (!touchUI) {
+    label(wp.name.toUpperCase(), W - 14 * u, H - 54 * u, 20, '#fbbf24', 'right');
+    label(P.reload > 0 ? 'Reload...' : P.ammo[P.w] + ' / ' + wp.mag, W - 14 * u, H - 22 * u, 30, '#fff', 'right');
+  } else { label(wp.name + '  ' + (P.reload > 0 ? '...' : P.ammo[P.w]), W - 14 * u, (compact ? 8 + N * 2.4 + 16 : 60) * u, 16, '#fff', 'right'); }
+  // top: score and time
+  const lead = participants()[0], t = Math.max(0, Math.ceil(matchT)), ts = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  pill(cx - 100 * u, 8 * u, 200 * u, 30 * u);
+  ctx.fillStyle = '#e8edf5'; ctx.font = FONT(17); ctx.textAlign = 'center';
+  ctx.fillText(fmt === 'ffa' ? 'Tu ' + P.k + '  |  ' + ts + '  |  Top ' + lead.k + '/' + KILL_LIMIT : fmt + '  |  Round ' + Math.max(1, roundNo) + '  |  ' + roundWins[P.team] + ' - ' + roundWins[1 - P.team], cx, 30 * u);
+  // feed
+  let fy = (touchUI ? (compact ? 84 : 108) : 52) * u;
+  for (const f of feed) { ctx.globalAlpha = clamp(f.t, 0, 1); label(f.a + '  [' + f.w + ']  ' + f.b, 14 * u, fy, 15, '#fff', 'left'); fy += 20 * u; }
+  ctx.globalAlpha = 1;
+  // minimap
+  const cs = (compact ? 2.4 : 3.6) * u, mx = W - N * cs - 12 * u, my = (touchUI ? (compact ? 8 : 76) : 12) * u;
+  ctx.fillStyle = 'rgba(20,33,61,.6)'; ctx.fillRect(mx - 3, my - 3, N * cs + 6, N * cs + 6);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (grid[j][i]) { ctx.fillStyle = shade(WC[grid[j][i]], 0.9); ctx.fillRect(mx + i * cs, my + j * cs, cs, cs); }
+  if (fmt !== 'ffa') for (const e of others) if (e.alive && e.team === P.team) { ctx.fillStyle = '#60a5fa'; ctx.beginPath(); ctx.arc(mx + e.x * cs, my + e.y * cs, 2.5 * u, 0, 7); ctx.fill(); }
+  for (const e of others) if (e.alive && e.ping > 0) { ctx.fillStyle = '#ff3d6e'; ctx.beginPath(); ctx.arc(mx + e.x * cs, my + e.y * cs, 2.5 * u, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(mx + P.x * cs, my + P.y * cs, 3 * u, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.moveTo(mx + P.x * cs, my + P.y * cs); ctx.lineTo(mx + (P.x + Math.cos(P.a) * 2) * cs, my + (P.y + Math.sin(P.a) * 2) * cs); ctx.stroke();
+  // weapon slots
+  if (!touchUI) for (let i = 0; i < 4; i++) { ctx.globalAlpha = i === P.w ? 1 : 0.55; label(String(i + 1), 28 * u + i * 26 * u, H - 44 * u, 17, i === P.w ? '#fbbf24' : '#fff', 'center'); }
+  ctx.globalAlpha = 1;
+  if (bannerT > 0) label(banner, cx, H * 0.3, 26, '#fff', 'center');
+  if (net.active && fmt !== 'ffa' && roundState === 'wait' && others.some(e => e.remote)) label('Dusri team ka intezaar... (' + (others.filter(e => e.remote).length + 1) + '/' + (fmt === '1v1' ? 2 : 4) + ')', cx, H * 0.2, 20, '#ffd23f', 'center');
+  if (net.active && !others.some(e => e.remote)) label('Dost ka intezaar... code ' + net.code, cx, H * 0.2, 22, '#ffd23f', 'center');
+  if (mode !== 'menu' && !touchUI && lockMode !== 'drag' && document.pointerLockElement !== cv && !ended) label('Click karke nishana lagao', cx, H * 0.72, 20, '#fff', 'center');
+  if (mode !== 'menu' && !touchUI && lockMode === 'drag' && !ended) label('Drag = ghumo, Space ya click = goli', cx, H * 0.72, 16, '#fff', 'center');
+  if (showBoard) {
+    const rows = participants(), pw = Math.min(W * 0.8, 420 * u), ph = (46 + rows.length * 26) * u, px = cx - pw / 2, py = H * 0.2;
+    ctx.fillStyle = 'rgba(10,14,22,.92)'; ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10 * u); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#5b6a8f'; ctx.font = FONT(13); ctx.textAlign = 'left'; ctx.fillText('PLAYER', px + 16 * u, py + 26 * u);
+    ctx.textAlign = 'right'; ctx.fillText('KILL', px + pw - 80 * u, py + 26 * u); ctx.fillText('DEATH', px + pw - 16 * u, py + 26 * u);
+    rows.forEach((r, i) => { const y = py + 50 * u + i * 26 * u; ctx.fillStyle = shade(r.col, 1); ctx.fillRect(px + 16 * u, y - 11 * u, 10 * u, 10 * u); ctx.fillStyle = r === P ? '#fbbf24' : '#e8edf5'; ctx.font = FONT(16); ctx.textAlign = 'left'; ctx.fillText(r.name, px + 34 * u, y); ctx.textAlign = 'right'; ctx.fillText(r.k, px + pw - 80 * u, y); ctx.fillText(r.d, px + pw - 16 * u, y); });
+  }
+}
+
+/* ---------- flow ---------- */
+let latch = false;
+function update(dt) {
+  clock += dt;
+  if (mode === 'menu') { P.a += dt * 0.25; P.x = 12; P.y = 4.5; P.pitch = 0; return; }
+  P.cd -= dt; P.flash -= dt; P.recoil = Math.max(0, P.recoil - dt * 6); P.hurt = Math.max(0, P.hurt - dt * 1.5); P.hitm -= dt; bannerT -= dt;
+  for (const f of feed) f.t -= dt; feed = feed.filter(f => f.t > 0);
+  updateFx(dt);
+  for (const e of others) { e.ping = Math.max(0, (e.ping || 0) - dt); e.flash -= dt; }
+  for (const p of PACKS) if (p.t > 0) p.t -= dt;
+  if (!ended) { if (fmt === 'ffa') { matchT -= dt; if (matchT <= 0) endMatch(); } else roundTick(dt); }
+  if (P.alive) {
+    const ts = (keys.ArrowLeft ? -1 : 0) + (keys.ArrowRight ? 1 : 0), tp = (keys.ArrowUp ? 1 : 0) + (keys.ArrowDown ? -1 : 0);
+    P.a += ts * 2.4 * dt; P.pitch = clamp(P.pitch + tp * 0.5 * dt, -0.22, 0.22);
+    let f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) - jy, s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + jx;
+    const m = Math.hypot(f, s); if (m > 1) { f /= m; s /= m; }
+    const sp = 3.7 * dt, ox = P.x, oy = P.y;
+    moveEnt(P, (Math.cos(P.a) * f - Math.sin(P.a) * s) * sp, (Math.sin(P.a) * f + Math.cos(P.a) * s) * sp);
+    P.bob += Math.hypot(P.x - ox, P.y - oy) * 2.6;
+    if (P.reload > 0) { P.reload -= dt; if (P.reload <= 0) P.ammo[P.w] = WEAPONS[P.w].mag; }
+    if (firing && !ended) { if (WEAPONS[P.w].auto || !latch) playerFire(); latch = true; } else latch = false;
+  } else if (!ended) { P.respawn -= dt; if (P.respawn <= 0) respawnEnt(P); }
+  for (const e of [P].concat(others)) {
+    if (!e.alive || e.remote) continue;
+    for (const p of PACKS) if (p.t <= 0 && e.hp < 100 && Math.hypot(e.x - p.x, e.y - p.y) < 0.7) { e.hp = Math.min(100, e.hp + 45); p.t = 14; if (e === P) tone(700, 1200, 0.15, 'triangle', 0.07); }
+  }
+  for (const b of others) if (b.bot) botThink(b, dt);
+  if (net.active) net.update(dt);
+}
+const teamN = (t, alive) => participants().filter(e => e.team === t && (!alive || e.alive)).length;
+const teamHp = t => participants().filter(e => e.team === t && e.alive).reduce((s, e) => s + e.hp, 0);
+const isHost = () => mode === 'solo' || (net.active && net.isHost());
+function startRoundLocal() {
+  ended = false; $('end').hidden = true; for (const p of PACKS) p.t = 0; feed = [];
+  const mine = [P].concat(others.filter(o => !o.remote));
+  for (const e of mine) e.alive = false;
+  for (const e of mine) respawnEnt(e);
+  say('Round ' + roundNo);
+}
+function applyRound(d) {
+  roundWins = [d.w0 | 0, d.w1 | 0]; roundNo = d.n | 0;
+  if (d.st === 'live') { roundState = 'live'; roundT = 90; startRoundLocal(); }
+  else if (d.st === 'break') {
+    roundState = 'break'; breakT = 3;
+    say(d.win < 0 ? 'Draw' : d.win === P.team ? 'Round jeeta!' : 'Round haara');
+    if (d.over) endMatch();
+  } else roundState = 'wait';
+}
+function hostRound(st, win, over) {
+  const d = { st, n: roundNo + (st === 'live' ? 1 : 0), w0: roundWins[0], w1: roundWins[1], win: win === undefined ? -1 : win, over: !!over };
+  applyRound(d); if (net.active) net.sendRound(d);
+}
+function roundTick(dt) {
+  if (roundState === 'wait') { if (isHost() && teamN(0) > 0 && teamN(1) > 0) hostRound('live'); return; }
+  if (roundState === 'break') { breakT -= dt; if (isHost() && breakT <= 0) hostRound('live'); return; }
+  roundT -= dt;
+  if (!isHost() || roundT > 88) return;
+  if (teamN(0) === 0 || teamN(1) === 0) { hostRound('wait'); return; }
+  const a0 = teamN(0, true), a1 = teamN(1, true);
+  if (a0 > 0 && a1 > 0 && roundT > 0) return;
+  let win = -1;
+  if (a0 > 0 && a1 === 0) win = 0; else if (a1 > 0 && a0 === 0) win = 1;
+  else if (roundT <= 0) { const h0 = teamHp(0), h1 = teamHp(1); win = h0 > h1 ? 0 : h1 > h0 ? 1 : -1; }
+  if (win >= 0) roundWins[win]++;
+  hostRound('break', win, win >= 0 && roundWins[win] >= WINS[fmt]);
+}
+function resetMatch() {
+  P.k = 0; P.d = 0; feed = []; matchT = TIME_LIMIT; ended = false; $('end').hidden = true;
+  for (const p of PACKS) p.t = 0;
+  for (const e of others) { e.k = 0; e.d = 0; if (!e.remote) e.alive = false; }
+  roundWins = [0, 0]; roundNo = 0;
+  if (fmt === 'ffa') {
+    roundState = 'live'; respawnEnt(P);
+    for (const e of others) if (e.bot) respawnEnt(e);
+    say('Shuru!');
+  } else {
+    roundState = 'wait'; P.alive = false; P.respawn = 1e9;
+    if (mode === 'solo') hostRound('live');
+  }
+}
+function startSolo() {
+  net.leave(); mode = 'solo'; others = []; fmt = cfg.fmt;
+  const tm = fmt === 'ffa' ? [] : fmt === '1v1' ? [1] : [0, 1, 1], nb = fmt === 'ffa' ? cfg.bots : tm.length;
+  P.team = fmt === 'ffa' ? -1 : 0; P.col = fmt === 'ffa' ? COLORS[colIdx] : TEAMCOL[0];
+  for (let i = 0; i < nb; i++) {
+    const t = fmt === 'ffa' ? -1 : tm[i], b = newEnt(BOTNAMES[i], t < 0 ? COLORS[(i + 1) % COLORS.length] : TEAMCOL[t], true);
+    b.team = t; b.alive = false; others.push(b);
+  }
+  for (const id of ['menu', 'solo', 'mp', 'end']) $(id).hidden = true;
+  $('roombar').hidden = true; $('touch').hidden = !touchUI;
+  resetMatch(); audio();
+}
+function checkEnd() { if (!ended && fmt === 'ffa' && mode !== 'menu' && participants().some(p => p.k >= KILL_LIMIT)) endMatch(); }
+function endMatch() {
+  ended = true; firing = false; showBoard = false;
+  const rows = participants(), win = rows[0];
+  if (fmt === 'ffa') {
+    $('etitle').textContent = win === P ? 'Tu jeet gaya!' : win.name + ' jeet gaya';
+    $('esub').textContent = win.k + ' kill ke saath pehle number par.';
+  } else {
+    const wt = roundWins[0] > roundWins[1] ? 0 : roundWins[1] > roundWins[0] ? 1 : -1;
+    $('etitle').textContent = wt < 0 ? 'Barabari' : wt === P.team ? 'Teri team jeet gayi!' : 'Teri team haar gayi';
+    $('esub').textContent = fmt + ' match, rounds: ' + roundWins[P.team] + ' - ' + roundWins[1 - P.team];
+    rows.sort((a, b) => (a.team === P.team ? 0 : 1) - (b.team === P.team ? 0 : 1) || b.k - a.k);
+  }
+  $('eb').innerHTML = '';
+  for (const r of rows) {
+    const tr = document.createElement('tr'), td = document.createElement('td'), dot = document.createElement('span');
+    dot.className = 'dot'; dot.style.background = shade(r.col, 1); td.appendChild(dot); td.appendChild(document.createTextNode(r.name + (r === P ? ' (tu)' : '')));
+    tr.appendChild(td);
+    for (const v of [r.k, r.d]) { const c = document.createElement('td'); c.textContent = v; tr.appendChild(c); }
+    $('eb').appendChild(tr);
+  }
+  $('end').hidden = false; $('touch').hidden = true;
+  if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) {}
+  tone(523, 1047, 0.4, 'triangle', 0.08);
+}
+function toMenu() {
+  net.leave(); mode = 'menu'; others = []; ended = false; firing = false;
+  for (const id of ['solo', 'mp', 'end']) $(id).hidden = true;
+  $('menu').hidden = false; $('roombar').hidden = true; $('touch').hidden = true;
+  if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) {}
+}
+$('again').addEventListener('click', () => { audio(); if (mode === 'mp') { $('end').hidden = true; net.rematch(); } else startSolo(); $('touch').hidden = !touchUI; });
+$('tomenu').addEventListener('click', toMenu);
+
+$('bmus').addEventListener('click', () => { audio(); setMusic(!musicOn); });
+setMusic(musicOn);
+/* ---------- online (room) ---------- */
+let colIdx = 0;
+const net = {
+  active: false, rt: null, room: null, code: '', shot: 0, lastSend: 0, ents: {}, offs: [],
+  async init() { try { const c = window.claude; if (c && c.use) this.rt = await c.use('room'); } catch (e) { this.rt = null; } return !!this.rt; },
+  async join(code) {
+    this.leave();
+    const room = await this.rt.join('t-' + code.toLowerCase());
+    this.room = room; this.code = code; this.active = true; this.ents = {};
+    this.offs = [room.on('hit', m => this.onHit(m)), room.on('kill', m => this.onKill(m)), room.on('newmatch', m => { if (!m.isMe) resetMatch(); }),
+      room.on('round', m => {
+        if (m.isMe || m.peer !== this.hostPeer()) return;
+        const d = m.data || {}; if (typeof d.st !== 'string') return;
+        applyRound({ st: d.st, n: d.n | 0, w0: clamp(d.w0 | 0, 0, 9), w1: clamp(d.w1 | 0, 0, 9), win: clamp(d.win | 0, -1, 1), over: !!d.over });
+      })];
+  },
+  leave() {
+    if (this.room) { for (const f of this.offs) { try { f(); } catch (e) {} } try { this.room.leave(); } catch (e) {} }
+    this.room = null; this.active = false; this.ents = {}; this.offs = [];
+  },
+  hostPeer() { if (!this.room) return null; let h = null; for (const p of this.room.peers()) if (p.kind === 'viewer' && (h === null || p.peer < h)) h = p.peer; return h; },
+  isHost() { const m = this.me(); return m !== null && m === this.hostPeer(); },
+  sendRound(d) { this.room.emit('round', d).catch(e => this.fail(e)); },
+  me() { const p = this.room && this.room.peers().find(q => q.isMe && q.sameTab); return p ? p.peer : null; },
+  fail(e) { if (e && e.code === 'not_permitted') say('Is link se hit nahi hoti: Contributor access chahiye'); },
+  sendHit(t, dmg) { this.room.emit('hit', { to: t.peer, dmg, w: P.w }).catch(e => this.fail(e)); },
+  sendKill(k, w) { this.room.emit('kill', { by: (k && k.peer) || null, w: w || 0 }).catch(e => this.fail(e)); },
+  rematch() { resetMatch(); this.room.emit('newmatch', {}).catch(e => this.fail(e)); },
+  onHit(m) {
+    const d = m.data || {};
+    if (m.isMe || d.to !== this.me() || typeof d.dmg !== 'number') return;
+    hurtP(clamp(d.dmg, 0, 140), this.ents[m.peer] || null, clamp(d.w | 0, 0, 3));
+  },
+  onKill(m) {
+    const d = m.data || {}, v = this.ents[m.peer];
+    if (m.isMe || !v) return;
+    let k = null;
+    if (d.by && d.by === this.me()) { k = P; P.k++; P.hitm = 0.35; tone(1000, 1500, 0.1, 'triangle', 0.08); }
+    else if (d.by) k = this.ents[d.by] || null;
+    addFeed(k ? k.name : '?', v.name, WEAPONS[clamp(d.w | 0, 0, 3)].name); checkEnd();
+  },
+  update(dt) {
+    if (!this.room) return;
+    const seen = {};
+    for (const p of this.room.peers()) {
+      const pr = p.presence || {};
+      if (p.isMe || p.kind !== 'viewer' || typeof pr.x !== 'number' || typeof pr.y !== 'number') continue;
+      let e = this.ents[p.peer];
+      if (!e) {
+        if (Object.keys(this.ents).length >= 7) continue;
+        e = newEnt('Player', COLORS[0]); e.remote = true; e.peer = p.peer; e.lastS = pr.s | 0; e.x = pr.x; e.y = pr.y; e.tx = pr.x; e.ty = pr.y;
+        this.ents[p.peer] = e; others.push(e);
+      }
+      seen[p.peer] = 1;
+      const nm = String(pr.n || 'Player').slice(0, 12);
+      if (e.name === 'Player' && nm !== 'Player') say(nm + ' aa gaya');
+      e.name = nm; if (fmt === 'ffa') e.col = COLORS[(pr.c | 0) % COLORS.length];
+      e.team = clamp(pr.t | 0, -1, 1); if (fmt !== 'ffa' && e.team >= 0) e.col = TEAMCOL[e.team];
+      e.mv = Math.hypot(pr.x - e.x, pr.y - e.y) > 0.03; e.tx = pr.x; e.ty = pr.y; e.hp = clamp(+pr.h || 0, 0, 100); e.w = clamp(pr.w | 0, 0, 3); e.k = pr.k | 0; e.d = pr.d | 0;
+      const al = !!pr.al; if (al && !e.alive) { e.x = e.tx; e.y = e.ty; } e.alive = al;
+      if ((pr.s | 0) !== e.lastS) { e.lastS = pr.s | 0; e.flash = 0.08; e.ping = 1.2; shotSound(e.w, clamp(1 - Math.hypot(e.x - P.x, e.y - P.y) / 14, 0, 1)); }
+    }
+    for (const id in this.ents) if (!seen[id]) { others = others.filter(o => o !== this.ents[id]); delete this.ents[id]; }
+    for (const e of others) if (e.remote) {
+      if (Math.hypot(e.tx - e.x, e.ty - e.y) > 3) { e.x = e.tx; e.y = e.ty; } else { const k = Math.min(1, dt * 14); e.x += (e.tx - e.x) * k; e.y += (e.ty - e.y) * k; }
+    }
+    const now = performance.now();
+    if (now - this.lastSend > 66) {
+      this.lastSend = now;
+      this.room.presence({ n: P.name, c: colIdx, x: +P.x.toFixed(2), y: +P.y.toFixed(2), a: +P.a.toFixed(2), h: Math.round(P.hp), al: P.alive, w: P.w, k: P.k, d: P.d, s: this.shot, t: P.team, fm: fmt }).catch(() => {});
+    }
+    checkEnd();
+  }
+};
+
+/* ---------- menus ---------- */
+const nameEl = $('name');
+const readName = () => { P.name = (nameEl.value.trim() || 'Player').replace(/[^\p{L}\p{N} _.-]/gu, '').slice(0, 12) || 'Player'; };
+COLORS.forEach((c, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = shade(c, 1); b.setAttribute('aria-label', 'Rang ' + (i + 1)); b.setAttribute('aria-pressed', String(i === 0));
+  b.addEventListener('click', () => { colIdx = i; P.col = c; for (const o of $('colors').children) o.setAttribute('aria-pressed', String(o === b)); });
+  $('colors').appendChild(b);
+});
+function seg(host, items, get, set) {
+  host.innerHTML = '';
+  items.forEach(([label, val]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(get() === val));
+    b.addEventListener('click', () => { set(val); for (const o of host.children) o.setAttribute('aria-pressed', String(o === b)); });
+    host.appendChild(b);
+  });
+}
+const FMTS = [['Sabka sab', 'ffa'], ['1v1', '1v1'], ['2v2', '2v2']], CAP = { ffa: 8, '1v1': 2, '2v2': 4 };
+function buildSegs() {
+  seg($('nbots'), [1, 2, 3, 4, 5].map(n => [String(n), n]), () => cfg.bots, v => { cfg.bots = v; });
+  seg($('diff'), [0, 1, 2].map(n => [DIFF[n].name, n]), () => cfg.diff, v => { cfg.diff = v; });
+  seg($('fmtS'), FMTS, () => cfg.fmt, v => { cfg.fmt = v; $('botsRow').hidden = v !== 'ffa'; });
+  seg($('fmtM'), FMTS, () => cfg.fmt, v => { cfg.fmt = v; });
+  $('botsRow').hidden = cfg.fmt !== 'ffa';
+}
+buildSegs();
+function show(id) { for (const x of ['menu', 'solo', 'mp', 'end']) $(x).hidden = x !== id; if (id === 'solo' || id === 'mp') buildSegs(); }
+$('bsolo').addEventListener('click', () => { readName(); audio(); show('solo'); });
+$('gosolo').addEventListener('click', () => { readName(); startSolo(); });
+$('bmp').addEventListener('click', () => { readName(); audio(); $('mperr').textContent = ''; show('mp'); });
+for (const b of document.querySelectorAll('[data-back]')) b.addEventListener('click', () => show('menu'));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function joinRoom(code, create) {
+  code = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 4) { $('mperr').textContent = '4 akshar ka code daalo.'; return; }
+  $('mperr').textContent = 'Jud raha hoon...'; $('mkroom').disabled = $('jnroom').disabled = true;
+  try {
+    await net.join(code);
+    let f = cfg.fmt, team = 0;
+    if (!create) {
+      await wait(1400);
+      const ps = net.room.peers().filter(p => !p.isMe && p.kind === 'viewer' && p.presence && typeof p.presence.x === 'number').sort((a, b) => (a.peer < b.peer ? -1 : 1));
+      if (ps.length) {
+        const hf = ps[0].presence.fm; if (hf === 'ffa' || hf === '1v1' || hf === '2v2') f = hf;
+        if (ps.length >= CAP[f]) throw { full: true };
+        if (f !== 'ffa') { const c = [0, 0]; for (const p of ps) { const t = p.presence.t | 0; if (t === 0 || t === 1) c[t]++; } team = c[0] <= c[1] ? 0 : 1; }
+      }
+    }
+    fmt = f; cfg.fmt = f; P.team = f === 'ffa' ? -1 : team; P.col = f === 'ffa' ? COLORS[colIdx] : TEAMCOL[P.team];
+    mode = 'mp'; others = []; for (const id of ['menu', 'solo', 'mp', 'end']) $(id).hidden = true;
+    $('rtxt').textContent = 'Room ' + code + ' (' + (f === 'ffa' ? 'sabka sab' : f) + ')'; $('roombar').hidden = false; $('touch').hidden = !touchUI;
+    resetMatch(); audio();
+  } catch (e) { $('mperr').textContent = e && e.full ? 'Room bhara hua hai.' : 'Room nahi khula. Thodi der baad phir try karo.'; net.leave(); }
+  $('mkroom').disabled = $('jnroom').disabled = false;
+}
+$('mkroom').addEventListener('click', () => { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 4; i++) c += L[Math.floor(Math.random() * L.length)]; joinRoom(c, true); });
+$('jnroom').addEventListener('click', () => joinRoom($('jcode').value, false));
+$('rcopy').addEventListener('click', () => { try { navigator.clipboard.writeText(net.code).then(() => { $('rcopy').textContent = 'Copied'; setTimeout(() => { $('rcopy').textContent = 'Copy'; }, 1200); }, () => {}); } catch (e) {} });
+if (touchUI) $('keys').innerHTML = '<li>Left stick se chalo, screen par ungli ghumao se nishana.</li><li>FIRE dabao, R reload, GUN se hathiyaar badlo. Sar par goli = double damage.</li>';
+net.init().then(ok => {
+  $('bmp').disabled = !ok;
+  $('mpnote').textContent = ok ? 'Dost ko room code bhejo. Page unke saath share hona chahiye.' : 'Online room yahan available nahi hai. Bots ke saath khelo.';
+});
+
+/* ---------- boot ---------- */
+resetAmmo(P); respawnEnt(P);
+resize(); new ResizeObserver(resize).observe(stage);
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  update(dt); render(); if (mode !== 'menu') hud();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__t = { get round() { return { fmt, wins: roundWins, no: roundNo, st: roundState }; }, P, get others() { return others; }, startSolo, cfg, net, get mode() { return mode; }, keys, playerFire, get ended() { return ended; } };
+})();
+
+</script>
+
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
+</body>
+</html>
