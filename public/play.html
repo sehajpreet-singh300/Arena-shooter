@@ -399,28 +399,29 @@ function los(ax, ay, bx, by) {
 
 /* ---------- weapons ---------- */
 const SLOTNAMES = ['Primary', 'Secondary', 'Melee', 'Utility'];
-const WD = o => Object.assign({ spread: 0, pel: 1, auto: false, zoom: 1, rel: 1, mag: 1, range: 0, radius: 0, burst: 0, cost: 0, snd: 0 }, o);
+const WD = o => Object.assign({ spread: 0, crit: 1.5, headDmg: 0, near: 0, nearR: 0, pel: 1, auto: false, zoom: 1, rel: 1, mag: 1, range: 0, radius: 0, burst: 0, cost: 0, snd: 0 }, o);
 const WEAPONS = [
-  WD({ name: 'Fists', slot: 2, type: 'melee', dmg: 22, rof: 0.42, mag: 999, range: 1.4, snd: 4, desc: 'Hamesha saath. Paas se tez ghoonse.' }),
-  WD({ name: 'Handgun', slot: 1, type: 'hit', dmg: 24, rof: 0.3, mag: 12, rel: 1.0, spread: 0.008, snd: 0, desc: 'Balanced pistol. Nishana saaf.' }),
-  WD({ name: 'Assault Rifle', slot: 0, type: 'hit', dmg: 14, rof: 0.11, mag: 30, rel: 1.5, spread: 0.022, auto: true, snd: 1, desc: 'Lagataar fire. Har doori ke liye theek.' }),
-  WD({ name: 'Grenade', slot: 3, type: 'nade', dmg: 100, rof: 0.9, mag: 2, radius: 3.4, snd: 5, desc: 'Fuse 1.7 sec. Dhamake ke ghere mein sabko nuksaan.' }),
-  WD({ name: 'Shotgun', slot: 0, type: 'hit', dmg: 9, rof: 0.85, mag: 6, rel: 1.9, spread: 0.085, pel: 8, cost: 10, snd: 2, desc: '8 chhare. Paas mein sabse khatarnak.' }),
-  WD({ name: 'Sniper', slot: 0, type: 'hit', dmg: 70, rof: 1.1, mag: 4, rel: 1.9, zoom: 0.55, cost: 20, snd: 3, desc: 'Zoom aur 70 damage. Sar par ek goli.' }),
-  WD({ name: 'RPG', slot: 0, type: 'rocket', dmg: 130, rof: 1.4, mag: 1, rel: 2.4, radius: 3.8, cost: 30, snd: 6, desc: 'Rocket ka dhamaka. Ek baar mein ek rocket.' }),
-  WD({ name: 'Burst Rifle', slot: 0, type: 'hit', dmg: 17, rof: 0.42, mag: 30, rel: 1.5, spread: 0.012, burst: 3, cost: 8, snd: 1, desc: 'Teen goli ka burst. Sateek.' }),
-  WD({ name: 'Minigun', slot: 0, type: 'hit', dmg: 7, rof: 0.05, mag: 120, rel: 3.2, spread: 0.055, auto: true, cost: 25, snd: 1, desc: 'Goliyon ki barsaat. Bada magazine.' }),
-  WD({ name: 'Revolver', slot: 1, type: 'hit', dmg: 55, rof: 0.6, mag: 6, rel: 1.7, spread: 0.004, cost: 10, snd: 2, desc: 'Bhaari damage, kam goli.' }),
+  WD({ name: 'Fists', slot: 2, type: 'melee', dmg: 25, rof: 0.42, mag: 999, range: 1.4, snd: 4, desc: 'Hamesha saath. Paas se tez ghoonse.' }),
+  WD({ name: 'Handgun', slot: 1, type: 'hit', dmg: 12, rof: 0.3, mag: 12, rel: 1.0, spread: 0.008, snd: 0, desc: 'Balanced pistol. Nishana saaf.' }),
+  WD({ name: 'Assault Rifle', slot: 0, type: 'hit', dmg: 13, rof: 0.11, mag: 30, rel: 1.5, spread: 0.022, auto: true, snd: 1, desc: 'Lagataar fire. Har doori ke liye theek.' }),
+  WD({ name: 'Grenade', slot: 3, type: 'nade', dmg: 75, rof: 0.9, mag: 2, radius: 3.4, snd: 5, desc: 'Fuse 1.7 sec. Dhamake ke ghere mein sabko nuksaan.' }),
+  WD({ name: 'Shotgun', slot: 0, type: 'hit', dmg: 10, rof: 0.85, mag: 6, rel: 1.9, spread: 0.085, pel: 6, cost: 10, snd: 2, desc: '6 chhare, har ek 10. Paas mein sabse khatarnak.' }),
+  WD({ name: 'Sniper', slot: 0, type: 'hit', dmg: 70, crit: 2.14, headDmg: 100, rof: 1.1, mag: 4, rel: 1.9, zoom: 0.55, cost: 20, snd: 3, desc: 'Zoom. Body 70, sar ke paas 100 damage.' }),
+  WD({ name: 'RPG', slot: 0, type: 'rocket', dmg: 70, near: 100, nearR: 1.5, rof: 1.4, mag: 1, rel: 2.4, radius: 3.8, cost: 30, snd: 6, desc: 'Seedhi/sar ke paas hit par 100, door 70 tak.' }),
+  WD({ name: 'Burst Rifle', slot: 0, type: 'hit', dmg: 21, rof: 0.42, mag: 30, rel: 1.5, spread: 0.012, burst: 3, cost: 8, snd: 1, desc: 'Teen goli ka burst. Sateek.' }),
+  WD({ name: 'Minigun', slot: 0, type: 'hit', dmg: 8, rof: 0.05, mag: 120, rel: 3.2, spread: 0.055, auto: true, cost: 25, snd: 1, desc: 'Goliyon ki barsaat. Bada magazine.' }),
+  WD({ name: 'Revolver', slot: 1, type: 'hit', dmg: 35, rof: 0.6, mag: 6, rel: 1.7, spread: 0.004, cost: 10, snd: 2, desc: 'Bhaari damage, kam goli.' }),
   WD({ name: 'Uzi', slot: 1, type: 'hit', dmg: 9, rof: 0.06, mag: 25, rel: 1.2, spread: 0.045, auto: true, cost: 12, snd: 1, desc: 'Chhota aur tez. Paas ki ladai.' }),
-  WD({ name: 'Knife', slot: 2, type: 'melee', dmg: 45, rof: 0.55, range: 1.5, cost: 12, snd: 4, desc: 'Ek vaar mein bhaari damage.' }),
-  WD({ name: 'Medkit', slot: 3, type: 'heal', dmg: 50, rof: 1.4, mag: 2, cost: 10, snd: -1, desc: '50 health wapas. Do baar.' })
+  WD({ name: 'Knife', slot: 2, type: 'melee', dmg: 40, crit: 3.75, rof: 0.55, range: 1.5, cost: 12, snd: 4, desc: 'Ek vaar mein bhaari damage.' }),
+  WD({ name: 'Medkit', slot: 3, type: 'heal', dmg: 75, rof: 1.4, mag: 2, cost: 10, snd: -1, desc: '75 health wapas. Do baar.' })
 ];
 WEAPONS.forEach((w, i) => { w.id = i; });
 const BOTPOOL = [1, 2, 2, 4, 9, 10];
 
 /* ---------- state ---------- */
 let W = 800, H = 500, dpr = 1, ncols = 300, cw = 2, fpx = 500, zbuf = new Float32Array(300);
-const P = { id: 'me', name: 'Player', col: COLORS[0], x: 2.5, y: 2.5, a: 0.8, pitch: 0, hp: 100, alive: true, w: 0, ammo: [], reload: 0, cd: 0, k: 0, d: 0, respawn: 0, recoil: 0, bob: 0, hurt: 0, hitm: 0, flash: 0, slots: [2, 1, 0, 3], dash: 0, dashCd: 0, dashV: [1, 0], burst: 0, burstT: 0, swing: 0, shake: 0 };
+const MAXHP = 150;
+const P = { id: 'me', name: 'Player', col: COLORS[0], x: 2.5, y: 2.5, a: 0.8, pitch: 0, hp: MAXHP, alive: true, w: 0, ammo: [], reload: 0, cd: 0, k: 0, d: 0, respawn: 0, recoil: 0, bob: 0, hurt: 0, hitm: 0, flash: 0, slots: [2, 1, 0, 3], dash: 0, dashCd: 0, dashV: [1, 0], burst: 0, burstT: 0, swing: 0, shake: 0 };
 const ui = { open: false, pause: false, auto: false, tab: 0 };
 let projs = [], exL = 0, keyPop = 0, keyPopN = 0, qual = 1;
 let others = [], feed = [], mode = 'menu', matchT = 0, ended = false, clock = 0;
@@ -721,7 +722,7 @@ function renderLoadout() {
     const c = document.createElement('div'); c.className = 'wcard'; c.dataset.eq = String(eq); c.dataset.lock = String(!own);
     const im = document.createElement('img'); im.src = thumb(w.id); im.alt = w.name; im.width = 240; im.height = 130; c.appendChild(im);
     const nm = document.createElement('b'); nm.textContent = w.name; c.appendChild(nm);
-    const dm = Math.min(1, w.dmg * w.pel * (w.burst || 1) / 130), sp = Math.min(1, (1 / Math.max(0.05, w.rof)) / 9);
+    const dm = Math.min(1, w.dmg * w.pel * (w.burst || 1) / 150), sp = Math.min(1, (1 / Math.max(0.05, w.rof)) / 9);
     if (w.type !== 'heal') {
       const b1 = document.createElement('div'); b1.className = 'wbar'; b1.innerHTML = '<i style="width:' + Math.round(dm * 100) + '%"></i>'; c.appendChild(b1);
       const b2 = document.createElement('div'); b2.className = 'wbar sp'; b2.innerHTML = '<i style="width:' + Math.round(sp * 100) + '%"></i>'; c.appendChild(b2);
@@ -817,7 +818,7 @@ function render() {
   viewmodel();
   const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  if (P.hp < 35 && P.alive) { ctx.fillStyle = 'rgba(120,0,10,' + (0.12 + 0.08 * Math.sin(clock * 6)).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
+  if (P.hp < 50 && P.alive) { ctx.fillStyle = 'rgba(120,0,10,' + (0.12 + 0.08 * Math.sin(clock * 6)).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
 }
 let blCv = null, blx = null;
 function postFx() {
@@ -900,7 +901,7 @@ function sprite(e, boost) {
     ctx.font = '700 ' + fs + 'px Rajdhani, Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 4 * dpr;
     ctx.fillStyle = '#fff'; ctx.fillText(e.name, scr, y - 7 * dpr); ctx.shadowBlur = 0;
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(scr - bwid / 2 - 1, y - 1, bwid + 2, 6 * dpr + 2);
-    ctx.fillStyle = e.hp > 40 ? '#4ade80' : '#ef4444'; ctx.fillRect(scr - bwid / 2, y, bwid * clamp(e.hp / 100, 0, 1), 6 * dpr);
+    ctx.fillStyle = e.hp > 60 ? '#4ade80' : '#ef4444'; ctx.fillRect(scr - bwid / 2, y, bwid * clamp(e.hp / MAXHP, 0, 1), 6 * dpr);
   }
 }
 const dash0 = () => P.dash > 0;
@@ -1008,7 +1009,7 @@ function shotSound(w, vol) { const sn = WEAPONS[w] ? WEAPONS[w].snd : 0; if (sn 
 
 /* ---------- entities ---------- */
 function newEnt(name, col, bot) {
-  return { id: Math.random().toString(36).slice(2, 8), name, col, bot: !!bot, remote: false, team: -1, ph: Math.random() * 9, mv: false, x: 12, y: 12, a: 0, hp: 100, alive: true, w: 0, k: 0, d: 0, flash: 0, cd: 0, respawnT: 0, react: 0, seen: false, strafe: 1, strafeT: 0, wp: null, stuck: 0 };
+  return { id: Math.random().toString(36).slice(2, 8), name, col, bot: !!bot, remote: false, team: -1, ph: Math.random() * 9, mv: false, x: 12, y: 12, a: 0, hp: MAXHP, alive: true, w: 0, k: 0, d: 0, flash: 0, cd: 0, respawnT: 0, react: 0, seen: false, strafe: 1, strafeT: 0, wp: null, stuck: 0 };
 }
 function resetAmmo(e) { e.ammo = WEAPONS.map(w => w.mag); }
 function spawnPoint(e) {
@@ -1027,7 +1028,7 @@ function spawnPoint(e) {
 }
 function respawnEnt(e) {
   const s = spawnPoint(e); e.x = s[0]; e.y = s[1]; e.a = Math.atan2(12 - s[1], 12 - s[0]);
-  e.hp = 100; e.alive = true; e.cd = 0.3; resetAmmo(e);
+  e.hp = MAXHP; e.alive = true; e.cd = 0.3; resetAmmo(e);
   if (e === P) { P.pitch = 0; P.reload = 0; P.respawn = 0; P.slots = save.load.slice(); P.w = P.slots[0]; P.burst = 0; P.dash = 0; P.dashCd = 0; }
   else if (e.bot) { e.w = Math.random() < 0.15 ? 5 : BOTPOOL[Math.floor(Math.random() * BOTPOOL.length)]; e.seen = false; e.wp = null; }
 }
@@ -1083,7 +1084,7 @@ function shootOnce(wp) {
       if (h < 0 || h > 1.03) continue;
       best = e; bt = t; best.hh = h;
     }
-    if (best) { const head = best.hh > 0.74; impactAt(P.x + dx * bt, P.y + dy * bt, best.hh, true); applyDamage(best, wp.dmg * (head ? 2 : 1), head, P.w); }
+    if (best) { const head = best.hh > 0.74 || (wp.headDmg && best.hh > 0.62); impactAt(P.x + dx * bt, P.y + dy * bt, best.hh, true); applyDamage(best, head ? (wp.headDmg || wp.dmg * wp.crit) : wp.dmg, head, P.w); }
     else if (wd < 40) impactAt(P.x + dx * (wd - 0.04), P.y + dy * (wd - 0.04), clamp(0.5 + wd * sl, 0.02, 0.98), false);
   }
   if (net.active) net.shot++;
@@ -1123,7 +1124,7 @@ function explode(x, y, z, R, D, own, w, remote) {
     if (!e.alive) continue;
     if (e !== own && fmt !== 'ffa' && own && e.team === own.team) continue;
     const d = Math.hypot(e.x - x, e.y - y); if (d >= R || !los(x, y, e.x, e.y)) continue;
-    let dmg = D * Math.max(0.15, 1 - d / R); if (e === own) dmg *= 0.5;
+    const xw = WEAPONS[w]; let dmg = D * Math.max(0.15, 1 - d / R); if (xw && xw.near && d < xw.nearR) dmg = xw.near; if (e === own) dmg *= 0.5;
     if (e === P) hurtP(dmg, own, w);
     else if (e.remote) { if (own === P) { net.sendHit(e, Math.round(dmg), w); P.hitm = 0.3; } }
     else { e.hp -= dmg; if (own === P) P.hitm = 0.3; if (e.hp <= 0 && e.alive) killEnt(e, own, w); }
@@ -1159,8 +1160,8 @@ function playerFire() {
   if (wp.type === 'melee') { meleeSwing(wp); return; }
   if (wp.type === 'heal') {
     if (P.ammo[P.w] <= 0) { say('Medkit khatam'); return; }
-    if (P.hp >= 100) { say('Health full hai'); return; }
-    P.ammo[P.w]--; P.cd = wp.rof; P.hp = Math.min(100, P.hp + wp.dmg); P.swing = 1; tone(500, 1000, 0.25, 'sine', 0.07);
+    if (P.hp >= MAXHP) { say('Health full hai'); return; }
+    P.ammo[P.w]--; P.cd = wp.rof; P.hp = Math.min(MAXHP, P.hp + wp.dmg); P.swing = 1; tone(500, 1000, 0.25, 'sine', 0.07);
     if (P.ammo[P.w] <= 0) setWeapon(P.slots[0]);
     return;
   }
@@ -1215,7 +1216,7 @@ function botThink(b, dt) {
       shotSound(b.w, clamp(1 - bd / 14, 0, 1));
       const p = clamp(D.acc - bd * 0.018, 0.1, 0.92) * (wp.pel > 1 ? 0.55 : 1);
       let dmg = 0;
-      for (let i = 0; i < wp.pel; i++) if (Math.random() < p) dmg += wp.dmg * (Math.random() < 0.12 ? 2 : 1);
+      for (let i = 0; i < wp.pel; i++) if (Math.random() < p) dmg += wp.dmg * (Math.random() < 0.12 ? wp.crit : 1);
       dmg *= D.dm;
       if (dmg > 0) { if (tg === P) hurtP(dmg, b, b.w); else { tg.hp -= dmg; if (tg.hp <= 0 && tg.alive) killEnt(tg, b, b.w); } }
     }
@@ -1317,7 +1318,7 @@ function hud() {
   const bw = Math.min(220 * u, W * 0.34), bx = 12 * u, by = touchUI ? (compact ? 48 : 66) * u : H - 30 * u;
   pill(bx, by - 4 * u, bw + 16 * u, 26 * u);
   ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.roundRect(bx + 8 * u, by + 1 * u, bw, 14 * u, 7 * u); ctx.fill();
-  ctx.fillStyle = P.hp > 40 ? '#4ade80' : '#ef4444'; ctx.beginPath(); ctx.roundRect(bx + 8 * u, by + 1 * u, Math.max(0, bw * P.hp / 100), 14 * u, 7 * u); ctx.fill();
+  ctx.fillStyle = P.hp > 60 ? '#4ade80' : '#ef4444'; ctx.beginPath(); ctx.roundRect(bx + 8 * u, by + 1 * u, Math.max(0, bw * P.hp / MAXHP), 14 * u, 7 * u); ctx.fill();
   const wp = WEAPONS[P.w], am = wp.type === 'melee' ? '' : (wp.type === 'nade' || wp.type === 'heal') ? 'x' + P.ammo[P.w] : (P.reload > 0 ? 'Reload...' : P.ammo[P.w] + ' / ' + wp.mag);
   if (!touchUI) {
     label(wp.name.toUpperCase(), W - 14 * u, H - 54 * u, 20, '#fbbf24', 'right');
@@ -1387,7 +1388,7 @@ function update(dt) {
   } else if (!ended) { P.respawn -= dt; if (P.respawn <= 0) respawnEnt(P); }
   for (const e of [P].concat(others)) {
     if (!e.alive || e.remote) continue;
-    for (const p of PACKS) if (p.t <= 0 && e.hp < 100 && Math.hypot(e.x - p.x, e.y - p.y) < 0.7) { e.hp = Math.min(100, e.hp + 45); p.t = 14; if (e === P) tone(700, 1200, 0.15, 'triangle', 0.07); }
+    for (const p of PACKS) if (p.t <= 0 && e.hp < MAXHP && Math.hypot(e.x - p.x, e.y - p.y) < 0.7) { e.hp = Math.min(MAXHP, e.hp + 60); p.t = 14; if (e === P) tone(700, 1200, 0.15, 'triangle', 0.07); }
   }
   for (const b of others) if (b.bot) botThink(b, dt);
   if (net.active) net.update(dt);
@@ -1528,7 +1529,7 @@ const net = {
   onHit(m) {
     const d = m.data || {};
     if (m.isMe || d.to !== this.me() || typeof d.dmg !== 'number') return;
-    hurtP(clamp(d.dmg, 0, 140), this.ents[m.peer] || null, clamp(d.w | 0, 0, WEAPONS.length - 1));
+    hurtP(clamp(d.dmg, 0, 200), this.ents[m.peer] || null, clamp(d.w | 0, 0, WEAPONS.length - 1));
   },
   onKill(m) {
     const d = m.data || {}, v = this.ents[m.peer];
@@ -1555,7 +1556,7 @@ const net = {
       if (e.name === 'Player' && nm !== 'Player') say(nm + ' aa gaya');
       e.name = nm; if (fmt === 'ffa') e.col = COLORS[(pr.c | 0) % COLORS.length];
       e.team = clamp(pr.t | 0, -1, 1); if (fmt !== 'ffa' && e.team >= 0) e.col = TEAMCOL[e.team];
-      e.mv = Math.hypot(pr.x - e.x, pr.y - e.y) > 0.03; e.tx = pr.x; e.ty = pr.y; e.hp = clamp(+pr.h || 0, 0, 100); e.w = clamp(pr.w | 0, 0, WEAPONS.length - 1); e.k = pr.k | 0; e.d = pr.d | 0;
+      e.mv = Math.hypot(pr.x - e.x, pr.y - e.y) > 0.03; e.tx = pr.x; e.ty = pr.y; e.hp = clamp(+pr.h || 0, 0, MAXHP); e.w = clamp(pr.w | 0, 0, WEAPONS.length - 1); e.k = pr.k | 0; e.d = pr.d | 0;
       const al = !!pr.al; if (al && !e.alive) { e.x = e.tx; e.y = e.ty; } e.alive = al;
       if ((pr.s | 0) !== e.lastS) { e.lastS = pr.s | 0; e.flash = 0.08; e.ping = 1.2; shotSound(e.w, clamp(1 - Math.hypot(e.x - P.x, e.y - P.y) / 14, 0, 1)); }
     }
