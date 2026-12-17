@@ -466,7 +466,7 @@ function mkTex(fn) {
 }
 const TEX = {
   1: mkTex((x, y) => {
-    let b = 142 + (nz(x, y, 1) - 0.5) * 24 + (sm(x >> 2, y >> 2, 2) - 0.5) * 34;
+    let b = 142 + (nz(x, y, 1) - 0.5) * 10 + (sm(x >> 2, y >> 2, 2) - 0.5) * 22;
     if (x % 32 === 0 || y % 32 === 0) b -= 38; else if (x % 32 === 1 || y % 32 === 1) b += 10;
     if (sm(x >> 3, y >> 3, 3) > 0.7) b -= 20;
     if (y > 54) b -= (y - 54) * 2.2;
@@ -498,14 +498,14 @@ const TEX = {
   })
 };
 const FLOORT = mkTex((x, y) => {
-  let b = 112 + (nz(x, y, 11) - 0.5) * 22 + (sm(x >> 2, y >> 2, 12) - 0.5) * 26;
+  let b = 116 + (nz(x, y, 11) - 0.5) * 8 + (sm(x >> 2, y >> 2, 12) - 0.5) * 16;
   if (x === 0 || y === 0) b -= 34;
   if (sm(x >> 3, y >> 3, 13) > 0.78) b -= 24;
   if (x > 28 && x < 36 && y > 20 && y < 24) b += 30;
   return [b * 0.98, b, b * 1.04];
 });
 const CEILT = mkTex((x, y) => {
-  let b = 62 + (nz(x, y, 14) - 0.5) * 14;
+  let b = 66 + (nz(x, y, 14) - 0.5) * 6;
   if (x % 32 < 3 || y % 32 < 3) b -= 22;
   if ((x % 32 === 8 || x % 32 === 24) && (y % 32 === 8 || y % 32 === 24)) b += 30;
   return [b * 0.96, b, b * 1.08];
@@ -748,7 +748,7 @@ function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2); compact = r.height < 330; stage.classList.toggle('compact', compact);
   W = Math.max(280, Math.floor(r.width * dpr)); H = Math.max(200, Math.floor(r.height * dpr));
   cv.width = W; cv.height = H;
-  ncols = clamp(Math.round(r.width / 1.8 * qual), 200, 640); RH = Math.max(120, Math.round(ncols * H / W)); cw = W / ncols;
+  ncols = clamp(Math.round(r.width * 0.95 * qual), 300, 820); RH = Math.max(120, Math.round(ncols * H / W)); cw = W / ncols;
   zbuf = new Float32Array(ncols);
   bufCv = document.createElement('canvas'); bufCv.width = ncols; bufCv.height = RH; bctx = bufCv.getContext('2d');
   img = bctx.createImageData(ncols, RH); u32 = new Uint32Array(img.data.buffer);
@@ -816,7 +816,7 @@ function render() {
   ctx.restore();
   postFx();
   viewmodel();
-  const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+  const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.38)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   if (P.hp < 50 && P.alive) { ctx.fillStyle = 'rgba(120,0,10,' + (0.12 + 0.08 * Math.sin(clock * 6)).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
 }
@@ -828,8 +828,8 @@ function postFx() {
   blx.globalCompositeOperation = 'multiply'; blx.drawImage(blCv, 0, 0);
   blx.globalCompositeOperation = 'multiply'; blx.drawImage(blCv, 0, 0);
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.7 + exL * 0.3; ctx.drawImage(blCv, 0, 0, W, H);
-  ctx.globalAlpha = 0.22; ctx.globalCompositeOperation = 'soft-light';
+  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.22 + exL * 0.3; ctx.drawImage(blCv, 0, 0, W, H);
+  ctx.globalAlpha = 0.09; ctx.globalCompositeOperation = 'soft-light';
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a6a9a'); g.addColorStop(1, '#ff9a4a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.restore();
   if (P.dash > 0 && !reduce) {
@@ -1325,12 +1325,12 @@ function hud() {
     label(am, W - 14 * u, H - 22 * u, 30, '#fff', 'right');
   } else { label(wp.name + '  ' + (P.reload > 0 ? '...' : am.replace('Reload...', '...')), W - 14 * u, (compact ? 8 + N * 2.4 + 16 : 60) * u, 16, '#fff', 'right'); }
   { const dx0 = bx + 8 * u, dy2 = by + 22 * u, dw = bw * 0.5; ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(dx0, dy2, dw, 5 * u); ctx.fillStyle = P.dashCd > 0 ? '#7aa2ff' : '#38bdf8'; ctx.fillRect(dx0, dy2, dw * (1 - clamp(P.dashCd / 2.2, 0, 1)), 5 * u); label('DASH', dx0 + dw + 6 * u, dy2 + 6 * u, 11, P.dashCd > 0 ? '#9aa8c8' : '#38bdf8', 'left'); }
-  label('KEYS ' + save.keys + (keyPop > 0 ? '  +' + keyPopN : ''), cx, 56 * u, 15, keyPop > 0 ? '#ffd23f' : '#cbd5e1', 'center');
+  if (touchUI) label('KEYS ' + save.keys + (keyPop > 0 ? '  +' + keyPopN : ''), bx + 10 * u, by + 46 * u, 14, keyPop > 0 ? '#ffd23f' : '#cbd5e1', 'left'); else label('KEYS ' + save.keys + (keyPop > 0 ? '  +' + keyPopN : ''), cx, 56 * u, 15, keyPop > 0 ? '#ffd23f' : '#cbd5e1', 'center');
   // top: score and time
   const lead = participants()[0], t = Math.max(0, Math.ceil(matchT)), ts = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
-  pill(cx - 100 * u, 8 * u, 200 * u, 30 * u);
-  ctx.fillStyle = '#e8edf5'; ctx.font = FONT(17); ctx.textAlign = 'center';
-  ctx.fillText(fmt === 'ffa' ? 'Tu ' + P.k + '  |  ' + ts + '  |  Top ' + lead.k + '/' + KILL_LIMIT : fmt + '  |  Round ' + Math.max(1, roundNo) + '  |  ' + roundWins[P.team] + ' - ' + roundWins[1 - P.team], cx, 30 * u);
+  const tx = touchUI && W / u < 520 ? cx + 22 * u : cx; pill(tx - 90 * u, 8 * u, 180 * u, 30 * u);
+  ctx.fillStyle = '#e8edf5'; ctx.font = FONT(touchUI && W / u < 520 ? 14 : 17); ctx.textAlign = 'center';
+  ctx.fillText(fmt === 'ffa' ? 'Tu ' + P.k + '  |  ' + ts + '  |  Top ' + lead.k + '/' + KILL_LIMIT : fmt + '  |  Round ' + Math.max(1, roundNo) + '  |  ' + roundWins[P.team] + ' - ' + roundWins[1 - P.team], tx, 29 * u);
   // feed
   let fy = (touchUI ? (compact ? 84 : 108) : 52) * u;
   for (const f of feed) { ctx.globalAlpha = clamp(f.t, 0, 1); label(f.a + '  [' + f.w + ']  ' + f.b, 14 * u, fy, 15, '#fff', 'left'); fy += 20 * u; }
@@ -1643,7 +1643,7 @@ let last = performance.now();
 let ftSum = 0, ftN = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (mode !== 'menu' && dt < 0.1) { ftSum += dt; if (++ftN >= 120) { const av = ftSum / ftN; ftSum = 0; ftN = 0; if (av > 0.026 && qual > 0.6) { qual = Math.max(0.6, qual - 0.2); resize(); } else if (av < 0.013 && qual < 1.4) { qual = Math.min(1.4, qual + 0.2); resize(); } } }
+  if (mode !== 'menu' && dt < 0.1) { ftSum += dt; if (++ftN >= 120) { const av = ftSum / ftN; ftSum = 0; ftN = 0; if (av > 0.026 && qual > 0.7) { qual = Math.max(0.7, qual - 0.15); resize(); } else if (av < 0.013 && qual < 1.3) { qual = Math.min(1.3, qual + 0.15); resize(); } } }
   update(dt); render(); if (mode !== 'menu') hud();
   requestAnimationFrame(frame);
 }
