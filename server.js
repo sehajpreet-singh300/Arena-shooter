@@ -33,7 +33,7 @@ function clean(p) {
     const v = p[k];
     if (typeof v === 'number' && isFinite(v)) o[k] = v;
     else if (typeof v === 'boolean') o[k] = v;
-    else if (typeof v === 'string') o[k] = v.slice(0, 24);
+    else if (typeof v === 'string') o[k] = v.slice(0, k === 't' ? 80 : 24);
   }
   return o;
 }

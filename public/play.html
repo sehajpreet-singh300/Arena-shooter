@@ -86,6 +86,16 @@
   #board th { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
   #board td:nth-child(n+2), #board th:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); margin-right: 6px; }
+  #chatbox { position: fixed; left: max(10px, env(safe-area-inset-left, 0px)); top: 112px; width: min(330px, 62vw); z-index: 6; pointer-events: none; font: 600 13px Inter, system-ui, sans-serif; color: #fff; }
+  #chatbox[hidden] { display: none; }
+  #chatlog { display: flex; flex-direction: column; gap: 3px; }
+  #chatlog div { background: rgba(8, 12, 22, .62); padding: 3px 8px; border-radius: 8px; width: fit-content; max-width: 100%; word-break: break-word; text-shadow: 0 1px 2px #000; }
+  #chatlog b { color: #fbbf24; }
+  #chatrow { display: none; gap: 6px; margin-top: 6px; pointer-events: auto; }
+  #chatrow.on { display: flex; }
+  #chatin { flex: 1; min-width: 0; font: 600 14px Inter, system-ui, sans-serif; padding: 8px 10px; border-radius: 10px; border: 2px solid #3a4666; background: rgba(8, 12, 22, .92); color: #fff; }
+  #chatsend, #chatbtn { font: 700 13px var(--font-display); background: #fbbf24; color: #141a26; border: 0; border-radius: 10px; padding: 8px 12px; cursor: pointer; pointer-events: auto; }
+  #chatbtn { margin-top: 6px; }
   #roombar {
     position: absolute; left: 10px; bottom: 10px; display: flex; gap: 8px; align-items: center;
     background: var(--paper); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 999px;
@@ -226,6 +236,11 @@
 <body>
 <main id="stage">
   <canvas id="cv" role="img" aria-label="Arena Takkar game screen"></canvas>
+  <div id="chatbox" hidden>
+    <div id="chatlog" aria-live="polite"></div>
+    <button id="chatbtn" type="button">Chat (Enter)</button>
+    <div id="chatrow"><input id="chatin" type="text" maxlength="80" autocomplete="off" placeholder="Kuch likho..." aria-label="Chat message"><button id="chatsend" type="button">Bhejo</button></div>
+  </div>
   <div id="roombar" hidden><span id="rtxt"></span><button id="rcopy" type="button">Copy</button></div>
   <div id="touch" hidden>
     <div id="joy"><i id="knob"></i></div>
@@ -1183,9 +1198,10 @@ function sprite(e, boost) {
     const fs = Math.max(11, Math.round(13 * dpr)), y = hz + (0.5 - 1.12) * size, bwid = Math.max(40 * dpr, sw);
     ctx.font = '700 ' + fs + 'px Rajdhani, Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 4 * dpr;
     ctx.fillStyle = '#fff'; ctx.fillText(e.name, scr, y - 7 * dpr); ctx.shadowBlur = 0;
-    if (e.npc) {
+    {
       if (e.sayT > 0 && e.sayTxt) { const tw = ctx.measureText(e.sayTxt).width + 16 * dpr, by = y - 30 * dpr; ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.roundRect(scr - tw / 2, by - fs, tw, fs + 8 * dpr, 8 * dpr); ctx.fill(); ctx.fillStyle = '#111'; ctx.fillText(e.sayTxt, scr, by - 2 * dpr + 2); }
-    } else {
+    }
+    if (!e.npc && special !== 'lobby') {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(scr - bwid / 2 - 1, y - 1, bwid + 2, 6 * dpr + 2);
     ctx.fillStyle = e.hp > 60 ? '#4ade80' : '#ef4444'; ctx.fillRect(scr - bwid / 2, y, bwid * clamp(e.hp / MAXHP, 0, 1), 6 * dpr);
     }
@@ -1691,7 +1707,8 @@ function update(dt) {
   P.cd -= dt; P.flash -= dt; P.recoil = Math.max(0, P.recoil - dt * 6); P.hurt = Math.max(0, P.hurt - dt * 1.5); P.hitm -= dt; bannerT -= dt;
   for (const f of feed) f.t -= dt; feed = feed.filter(f => f.t > 0);
   updateFx(dt); updateProjs(dt);
-  for (const e of others) { e.ping = Math.max(0, (e.ping || 0) - dt); e.flash -= dt; }
+  for (const e of others) { e.ping = Math.max(0, (e.ping || 0) - dt); e.flash -= dt; if (e.sayT > 0 && !e.npc) e.sayT -= dt; }
+  syncChat();
   for (const p of PACKS) if (p.t > 0) p.t -= dt;
   if (!ended) { if (special) { matchT = 1e9; } else if (fmt === 'ffa') { matchT -= dt; if (matchT <= 0) endMatch(); } else roundTick(dt); }
   if (P.alive) {
@@ -1789,9 +1806,12 @@ function enterSpecial(kind) {
   $('roombar').hidden = true; $('touch').hidden = !touchUI;
   resetMatch(); matchT = 1e9; audio();
 }
+async function joinLobbyOnline() {
+  try { if (await net.init()) { if (special !== 'lobby') return; await net.join('lobby-public'); if (special !== 'lobby') { net.leave(); return; } say('Online lobby: dost aur doosre players yahan dikhenge'); } } catch (e) { net.leave(); }
+}
 function startLobby() {
-  enterSpecial('lobby');
-  NPCNAMES.slice().sort(() => Math.random() - 0.5).slice(0, 11).forEach((nm, i) => {
+  enterSpecial('lobby'); joinLobbyOnline();
+  NPCNAMES.slice().sort(() => Math.random() - 0.5).slice(0, 8).forEach((nm, i) => {
     const sg = SIGNS[i % SIGNS.length], e = newEnt(nm, COLORS[(Math.random() * COLORS.length) | 0], true);
     let x = sg.x, y = sg.y; for (let k = 0; k < 20; k++) { const tx = sg.x + (Math.random() - 0.5) * 3.4, ty = sg.y + (sg.y < 12 ? 1 : -1) * (1.2 + Math.random() * 1.6) + (Math.abs(sg.x - 12) > 8 && sg.y > 3 && sg.y < 21 ? (Math.random() - 0.5) * 3 : 0); if (!solid(tx, ty) && Math.hypot(tx - 12, ty - 12) > 2) { x = tx; y = ty; break; } }
     Object.assign(e, { npc: true, dummy: true, team: -1, x, y, hx: x, hy: y, tx: x, ty: y, wait: Math.random() * 4, sayT: 0, nextSay: 2 + Math.random() * 10, alive: true, a: Math.random() * 6.28 });
@@ -1863,6 +1883,33 @@ $('bmus').addEventListener('click', () => { audio(); setMusic(!musicOn); });
 setMusic(musicOn);
 /* ---------- online (room) ---------- */
 let colIdx = 0;
+/* ---------- chat ---------- */
+const BADW = /(madarchod|behenchod|bhosd|chutiy|gandu|randi|lund|fuck|bitch|shit|nigg|cunt|asshole)/gi;
+let chatLast = 0;
+function chatClean(t) { return String(t || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/https?:\/\/\S+|www\.\S+/gi, '[link]').replace(BADW, m => '*'.repeat(m.length)).trim().slice(0, 80); }
+function addChatLine(name, text, me) {
+  const l = $('chatlog'), d = document.createElement('div'), b = document.createElement('b');
+  b.textContent = (me ? 'Tu' : name) + ': '; d.appendChild(b); d.appendChild(document.createTextNode(text)); l.appendChild(d);
+  while (l.children.length > 7) l.removeChild(l.firstChild);
+  setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 16000);
+}
+function chatOpen(on) {
+  const row = $('chatrow'); row.classList.toggle('on', on);
+  if (on) { if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) {} firing = false; $('chatin').focus(); } else $('chatin').blur();
+}
+function chatSend() {
+  const inp = $('chatin'), t = chatClean(inp.value); inp.value = '';
+  if (!t) { chatOpen(false); return; }
+  const now = performance.now(); if (now - chatLast < 1200) { say('Thoda ruk ke bhejo'); return; } chatLast = now;
+  if (net.room) net.room.emit('chat', { t }).catch(() => {}); else { addChatLine(P.name, t, true); P.sayTxt = t; }
+  chatOpen(false);
+}
+$('chatbtn').addEventListener('click', () => chatOpen(true));
+$('chatsend').addEventListener('click', chatSend);
+$('chatin').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); chatSend(); } else if (e.key === 'Escape') chatOpen(false); });
+window.addEventListener('keydown', e => { if (e.code === 'Enter' && !$('chatbox').hidden && !/INPUT/.test((e.target || {}).tagName || '')) { e.preventDefault(); chatOpen(true); } });
+let chatShown = false;
+function syncChat() { const on = (special === 'lobby' || mode === 'mp') && mode !== 'menu' && $('end').hidden && $('mapsel').hidden; if (on !== chatShown) { chatShown = on; $('chatbox').hidden = !on; if (!on) chatOpen(false); } }
 const net = {
   active: false, rt: null, room: null, code: '', shot: 0, lastSend: 0, ents: {}, offs: [],
   async init() { try { const c = window.claude; if (c && c.use) this.rt = await c.use('room'); } catch (e) { this.rt = null; } return !!this.rt; },
@@ -1870,7 +1917,7 @@ const net = {
     this.leave();
     const room = await this.rt.join('t-' + code.toLowerCase());
     this.room = room; this.code = code; this.active = true; this.ents = {};
-    this.offs = [room.on('hit', m => this.onHit(m)), room.on('kill', m => this.onKill(m)), room.on('newmatch', m => { if (!m.isMe) resetMatch(); }),
+    this.offs = [room.on('chat', m => this.onChat(m)), room.on('hit', m => this.onHit(m)), room.on('kill', m => this.onKill(m)), room.on('newmatch', m => { if (!m.isMe) resetMatch(); }),
       room.on('boom', m => { if (m.isMe) return; const d = m.data || {}; if (typeof d.x === 'number' && typeof d.y === 'number' && isFinite(d.x + d.y)) explode(clamp(d.x, 0, N), clamp(d.y, 0, N), 0.4, clamp(+d.r || 3, 0, 6), 0, null, 0, true); }),
       room.on('round', m => {
         if (m.isMe || m.peer !== this.hostPeer()) return;
@@ -1891,6 +1938,11 @@ const net = {
   sendBoom(x, y, r) { this.room.emit('boom', { x: +x.toFixed(2), y: +y.toFixed(2), r: +r.toFixed(1) }).catch(() => {}); },
   sendKill(k, w) { this.room.emit('kill', { by: (k && k.peer) || null, w: w || 0 }).catch(e => this.fail(e)); },
   rematch() { resetMatch(); this.room.emit('newmatch', {}).catch(e => this.fail(e)); },
+  onChat(m) {
+    const d = m.data || {}, t = chatClean(d.t); if (!t) return;
+    if (m.isMe) { addChatLine('Tu', t, true); return; }
+    const e = this.ents[m.peer]; addChatLine(e ? e.name : 'Player', t, false); if (e) { e.sayTxt = t; e.sayT = 5; }
+  },
   onHit(m) {
     const d = m.data || {};
     if (m.isMe || d.to !== this.me() || typeof d.dmg !== 'number') return;
