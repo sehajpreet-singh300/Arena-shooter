@@ -1508,8 +1508,34 @@ function tryDash() {
 /* ---------- bots ---------- */
 const NPCNAMES = ['Aarav', 'Zoya', 'Kabir', 'Meera', 'Ishaan', 'Sana', 'Veer', 'Tara', 'Neil', 'Riya', 'Ayaan', 'Dia', 'Rehan', 'Kiara'];
 const NPCSAY = ['gg', '1v1 me?', 'Duel chalein?', 'Sniper unlock kiya!', 'Keys kaha se mili?', 'Range mein practice', 'Koi 2v2?', 'Mast game hai', 'Chalo ek match', 'RPG best hai'];
+const NPCREP = [
+  [/\b(hi|hello|hey|hii+|namaste|salam|yo)\b/, ['Hello! Kaise ho?', 'Hey! Welcome Duel Zone mein', 'Namaste! Match khelna hai?']],
+  [/(kaise|kya haal|kese|how are)/, ['Badhiya, tum batao?', 'Mast! Practice kar raha hu', 'Ekdum fit!']],
+  [/(naam|name|kaun|who)/, ['Mera naam ##', 'Main ## hu', '## bolte hain mujhe']],
+  [/(1v1|2v2|3v3|duel|match|khel|play|fight|lado)/, ['Chalo! Board par khade ho jao', 'Pehle 1v1 board par chalte hain', 'Main ready hu, jao match shuru karo', 'Haan, par pehle range mein practice?']],
+  [/(sniper|rpg|weapon|gun|bandook|katana|bow)/, ['Sniper best hai, sar par 100 damage', 'RPG se dhamaka karo!', 'Katana mujhe pasand hai', 'Keys jama karo, naye hathiyaar kholo']],
+  [/(key|chabi|task|inaam|reward)/, ['Roz Tasks board se keys lo', 'Daily inaam mat bhoolna', 'Kill karne par keys milti hain']],
+  [/(range|practice|target)/, ['Range board neeche hai, wahan target hain', 'Range mein sab hathiyaar try kar sakte ho']],
+  [/(gg|nice|good|mast|badhiya|op|pro)/, ['Thanks!', 'Tum bhi pro ho', 'gg!']],
+  [/(thanks|shukriya|thank)/, ['Koi baat nahi!', 'Welcome :)']],
+  [/(bye|alvida|chalta|cya)/, ['Bye! Phir milte hain', 'Alvida, gg!']],
+  [/(bot|npc|real|insaan)/, ['Main lobby ka NPC hu, par dost jaisa :)', 'Haan main NPC hu, asli players bhi aate hain']]
+];
+const NPCGEN = ['Haan haan', 'Achha!', 'Sahi baat', 'Chalo ek match karein?', 'Hmm, mujhe pata nahi', 'Mast game hai na?', 'Main bhi yahi soch raha tha'];
+let npcReplyAt = 0;
+function npcReply(text) {
+  if (special !== 'lobby') return;
+  const low = text.toLowerCase(), npcs = others.filter(o => o.npc);
+  if (!npcs.length) return;
+  let who = npcs.find(o => low.includes(o.name.toLowerCase()));
+  if (!who) { npcs.sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)); who = npcs[Math.floor(Math.random() * Math.min(3, npcs.length))]; }
+  let pool = NPCGEN; for (const [re, rs] of NPCREP) if (re.test(low)) { pool = rs; break; }
+  const rep = pool[(Math.random() * pool.length) | 0].replace('##', who.name);
+  setTimeout(() => { if (special !== 'lobby') return; addChatLine(who.name, rep, false); who.sayTxt = rep; who.sayT = 5; who.wait = 3; who.a = Math.atan2(P.y - who.y, P.x - who.x); }, 900 + Math.random() * 1400);
+}
 function npcThink(b, dt) {
-  b.sayT -= dt; b.nextSay -= dt;
+  b.sayT -= dt; b.nextSay -= dt; b.greetCd = (b.greetCd || 0) - dt;
+  if (b.greetCd <= 0 && P.alive && Math.hypot(P.x - b.x, P.y - b.y) < 2.2) { b.greetCd = 40; b.sayTxt = 'Hi ' + P.name + '!'; b.sayT = 3.5; b.wait = 2.5; b.a = Math.atan2(P.y - b.y, P.x - b.x); }
   if (b.nextSay <= 0) { b.nextSay = 7 + Math.random() * 12; if (Math.random() < 0.6) { b.sayTxt = NPCSAY[(Math.random() * NPCSAY.length) | 0]; b.sayT = 3.2; } }
   b.wait -= dt;
   if (b.wait > 0) { b.mv = false; return; }
@@ -1684,7 +1710,7 @@ function hud() {
   ctx.globalAlpha = 1;
   if (bannerT > 0) label(banner, cx, H * 0.3, 26, '#fff', 'center');
   if (net.active && fmt !== 'ffa' && roundState === 'wait' && others.some(e => e.remote)) label('Dusri team ka intezaar... (' + (others.filter(e => e.remote).length + 1) + '/' + CAP[fmt] + ')', cx, H * 0.2, 20, '#ffd23f', 'center');
-  if (net.active && !others.some(e => e.remote)) label('Dost ka intezaar... code ' + net.code, cx, H * 0.2, 22, '#ffd23f', 'center');
+  if (net.active && !special && !others.some(e => e.remote)) label('Dost ka intezaar... code ' + net.code, cx, H * 0.2, 22, '#ffd23f', 'center');
   if (mode !== 'menu' && !touchUI && lockMode !== 'drag' && document.pointerLockElement !== cv && !ended) label('Click karke nishana lagao', cx, H * 0.72, 20, '#fff', 'center');
   if (mode !== 'menu' && !touchUI && lockMode === 'drag' && !ended) label('Drag = ghumo, Space ya click = goli', cx, H * 0.72, 16, '#fff', 'center');
   if (showBoard) {
@@ -1901,7 +1927,8 @@ function chatSend() {
   const inp = $('chatin'), t = chatClean(inp.value); inp.value = '';
   if (!t) { chatOpen(false); return; }
   const now = performance.now(); if (now - chatLast < 1200) { say('Thoda ruk ke bhejo'); return; } chatLast = now;
-  if (net.room) net.room.emit('chat', { t }).catch(() => {}); else { addChatLine(P.name, t, true); P.sayTxt = t; }
+  if (net.room) net.room.emit('chat', { t }).catch(() => {}); else addChatLine(P.name, t, true);
+  npcReply(t);
   chatOpen(false);
 }
 $('chatbtn').addEventListener('click', () => chatOpen(true));
