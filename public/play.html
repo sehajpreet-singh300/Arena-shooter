@@ -86,6 +86,12 @@
   #board th { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
   #board td:nth-child(n+2), #board th:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); margin-right: 6px; }
+  .srow { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
+  .srow label { flex: 0 0 110px; font-weight: 700; }
+  .srow input[type=range] { flex: 1; min-width: 0; }
+  .srow select { flex: 1; padding: 8px; border-radius: 8px; font: inherit; }
+  .srow b { width: 34px; text-align: right; font-size: 12px; }
+  #s_players button { margin: 3px 4px 3px 0; padding: 6px 10px; border-radius: 8px; border: 2px solid currentColor; background: transparent; color: inherit; font: 700 12px inherit; cursor: pointer; }
   #chatbox { position: fixed; left: max(10px, env(safe-area-inset-left, 0px)); top: 112px; width: min(330px, 62vw); z-index: 6; pointer-events: none; font: 600 13px Inter, system-ui, sans-serif; color: #fff; }
   #chatbox[hidden] { display: none; }
   #chatlog { display: flex; flex-direction: column; gap: 3px; }
@@ -241,7 +247,7 @@
     <button id="chatbtn" type="button">Chat (Enter)</button>
     <div id="chatrow"><input id="chatin" type="text" maxlength="80" autocomplete="off" placeholder="Kuch likho..." aria-label="Chat message"><button id="chatsend" type="button">Bhejo</button></div>
   </div>
-  <div id="roombar" hidden><span id="rtxt"></span><button id="rcopy" type="button">Copy</button></div>
+  <div id="roombar" hidden><span id="rtxt"></span><button id="rcopy" type="button">Copy link</button></div>
   <div id="touch" hidden>
     <div id="joy"><i id="knob"></i></div>
     <button id="bfire" type="button">FIRE</button>
@@ -271,6 +277,7 @@
       <button class="btn ghost" id="bdaily" type="button">Daily inaam</button>
       <p class="note" id="mkeys"></p>
       <button class="btn ghost" id="bmus" type="button">Music: ON</button>
+      <button class="btn ghost" id="bset" type="button">Settings</button>
       <p class="note" id="mpnote">Online connect ho raha hai...</p>
       <ul class="keys" id="keys">
         <li><b>WASD</b> chalo, <b>mouse</b> nishana, <b>click</b> goli, <b>R</b> reload</li>
@@ -345,6 +352,20 @@
       <p class="tg">Roz ke 4 naye tasks. Poora karo aur keys claim karo.</p>
       <div id="tlist"></div>
       <button class="btn ghost" id="tclose" type="button">Band karo</button>
+    </div>
+  </section>
+
+  <section class="wrap" id="settings" hidden>
+    <div class="panel wide">
+      <div class="lhead"><h2>Settings</h2></div>
+      <div class="srow"><label for="s_sens">Nishana speed</label><input type="range" id="s_sens" min="0.4" max="2.5" step="0.1"><b id="v_sens"></b></div>
+      <div class="srow"><label for="s_q">Graphics</label><select id="s_q"><option value="0">Auto</option><option value="0.7">Low (fast)</option><option value="1">Medium</option><option value="1.3">High</option></select></div>
+      <div class="srow"><label for="s_joy">Joystick size</label><input type="range" id="s_joy" min="0.7" max="1.5" step="0.1"><b id="v_joy"></b></div>
+      <div class="srow"><label for="s_vol">Awaaz</label><input type="range" id="s_vol" min="0" max="1" step="0.05"><b id="v_vol"></b></div>
+      <div class="srow"><label for="s_chat">Chat</label><select id="s_chat"><option value="1">ON</option><option value="0">OFF</option></select></div>
+      <p class="tg">Online players (mute karne ke liye dabao)</p>
+      <div id="s_players" class="note">Abhi koi online nahi.</div>
+      <button class="btn ghost" id="sclose" type="button">Theek hai</button>
     </div>
   </section>
 
@@ -1229,8 +1250,8 @@ function viewmodel() {
 }
 
 /* ---------- audio ---------- */
-let ac = null;
-function audio() { try { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); } if (ac && ac.state === 'suspended') ac.resume(); if (ac) musicStart(); } catch (e) {} }
+let ac = null, master = null;
+function audio() { try { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) { ac = new C(); master = ac.createGain(); master.gain.value = SET.vol; master.connect(ac.destination); Object.defineProperty(ac, 'destination', { value: master }); } } if (ac && ac.state === 'suspended') ac.resume(); if (ac) musicStart(); } catch (e) {} }
 function tone(f1, f2, d, type, v) {
   if (!ac) return;
   try {
@@ -1598,7 +1619,7 @@ function botThink(b, dt) {
 /* ---------- input ---------- */
 const keys = {}; let firing = false, jx = 0, jy = 0, lockMode = 'try', dragging = false, dragMoved = 0;
 const touchUI = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-function look(dx, dy) { P.a += dx * 0.0032; P.pitch = clamp(P.pitch - dy * 0.0011, -0.22, 0.22); }
+function look(dx, dy) { P.a += dx * 0.0032 * SET.sens; P.pitch = clamp(P.pitch - dy * 0.0011 * SET.sens, -0.22, 0.22); }
 window.addEventListener('keydown', e => {
   if (mode === 'menu' || /INPUT/.test((e.target || {}).tagName || '')) return;
   const k = e.code;
@@ -1912,6 +1933,34 @@ let colIdx = 0;
 /* ---------- chat ---------- */
 const BADW = /(madarchod|behenchod|bhosd|chutiy|gandu|randi|lund|fuck|bitch|shit|nigg|cunt|asshole)/gi;
 let chatLast = 0;
+/* ---------- settings ---------- */
+const SET = { sens: 1, q: 0, joy: 1, vol: 1, chat: 1 };
+try { Object.assign(SET, JSON.parse(localStorage.getItem('at_set_v1') || '{}')); } catch (e) {}
+const muted = new Set();
+function setSave() { try { localStorage.setItem('at_set_v1', JSON.stringify(SET)); } catch (e) {} }
+function setApply() {
+  $('joy').style.transform = 'scale(' + SET.joy + ')'; $('joy').style.transformOrigin = 'left bottom';
+  if (SET.q > 0) { qual = SET.q; resize(); }
+  if (master) master.gain.value = SET.vol;
+  if (!SET.chat) { $('chatbox').hidden = true; chatShown = false; }
+}
+function setPlayers() {
+  const box = $('s_players'); box.textContent = '';
+  const names = net.active ? Object.values(net.ents).map(e => e.name) : [];
+  if (!names.length) { box.textContent = 'Abhi koi online nahi.'; return; }
+  for (const n of names) { const b = document.createElement('button'); b.type = 'button'; b.textContent = (muted.has(n) ? 'Unmute ' : 'Mute ') + n; b.onclick = () => { if (muted.has(n)) muted.delete(n); else muted.add(n); setPlayers(); }; box.appendChild(b); }
+}
+function setOpen() {
+  $('s_sens').value = SET.sens; $('s_q').value = String(SET.q); $('s_joy').value = SET.joy; $('s_vol').value = SET.vol; $('s_chat').value = String(SET.chat);
+  for (const k of ['sens', 'joy']) $('v_' + k).textContent = SET[k].toFixed(1) + 'x'; $('v_vol').textContent = Math.round(SET.vol * 100) + '%';
+  setPlayers(); $('settings').hidden = false;
+}
+function setClose() { $('settings').hidden = true; }
+$('bset').addEventListener('click', () => { audio(); setOpen(); });
+$('sclose').addEventListener('click', setClose);
+for (const [id, k] of [['s_sens', 'sens'], ['s_joy', 'joy'], ['s_vol', 'vol']]) $(id).addEventListener('input', () => { SET[k] = +$(id).value; $('v_' + (k === 'vol' ? 'vol' : k)).textContent = k === 'vol' ? Math.round(SET.vol * 100) + '%' : SET[k].toFixed(1) + 'x'; setSave(); setApply(); });
+$('s_q').addEventListener('change', () => { SET.q = +$('s_q').value; setSave(); if (SET.q === 0) { qual = 1; resize(); } else setApply(); });
+$('s_chat').addEventListener('change', () => { SET.chat = +$('s_chat').value; setSave(); setApply(); });
 function chatClean(t) { return String(t || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/https?:\/\/\S+|www\.\S+/gi, '[link]').replace(BADW, m => '*'.repeat(m.length)).trim().slice(0, 80); }
 function addChatLine(name, text, me) {
   const l = $('chatlog'), d = document.createElement('div'), b = document.createElement('b');
@@ -1936,7 +1985,7 @@ $('chatsend').addEventListener('click', chatSend);
 $('chatin').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); chatSend(); } else if (e.key === 'Escape') chatOpen(false); });
 window.addEventListener('keydown', e => { if (e.code === 'Enter' && !$('chatbox').hidden && !/INPUT/.test((e.target || {}).tagName || '')) { e.preventDefault(); chatOpen(true); } });
 let chatShown = false;
-function syncChat() { const on = (special === 'lobby' || mode === 'mp') && mode !== 'menu' && $('end').hidden && $('mapsel').hidden; if (on !== chatShown) { chatShown = on; $('chatbox').hidden = !on; if (!on) chatOpen(false); } }
+function syncChat() { const on = SET.chat && (special === 'lobby' || mode === 'mp') && mode !== 'menu' && $('end').hidden && $('mapsel').hidden; if (on !== chatShown) { chatShown = on; $('chatbox').hidden = !on; if (!on) chatOpen(false); } }
 const net = {
   active: false, rt: null, room: null, code: '', shot: 0, lastSend: 0, ents: {}, offs: [],
   async init() { try { const c = window.claude; if (c && c.use) this.rt = await c.use('room'); } catch (e) { this.rt = null; } return !!this.rt; },
@@ -1968,7 +2017,7 @@ const net = {
   onChat(m) {
     const d = m.data || {}, t = chatClean(d.t); if (!t) return;
     if (m.isMe) { addChatLine('Tu', t, true); return; }
-    const e = this.ents[m.peer]; addChatLine(e ? e.name : 'Player', t, false); if (e) { e.sayTxt = t; e.sayT = 5; }
+    const e = this.ents[m.peer]; if (!SET.chat || (e && muted.has(e.name))) return; addChatLine(e ? e.name : 'Player', t, false); if (e) { e.sayTxt = t; e.sayT = 5; }
   },
   onHit(m) {
     const d = m.data || {};
@@ -2123,10 +2172,12 @@ async function joinRoom(code, create) {
 }
 $('mkroom').addEventListener('click', () => { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 4; i++) c += L[Math.floor(Math.random() * L.length)]; joinRoom(c, true); });
 $('jnroom').addEventListener('click', () => joinRoom($('jcode').value, false));
-$('rcopy').addEventListener('click', () => { try { navigator.clipboard.writeText(net.code).then(() => { $('rcopy').textContent = 'Copied'; setTimeout(() => { $('rcopy').textContent = 'Copy'; }, 1200); }, () => {}); } catch (e) {} });
+$('rcopy').addEventListener('click', () => { try { navigator.clipboard.writeText(location.origin + location.pathname + '?room=' + net.code).then(() => { $('rcopy').textContent = 'Copied'; setTimeout(() => { $('rcopy').textContent = 'Copy link'; }, 1200); }, () => {}); } catch (e) {} });
 if (touchUI) $('keys').innerHTML = '<li>Left stick se chalo, screen par ungli ghumao se nishana.</li><li>FIRE dabao, R reload, GUN se hathiyaar badlo. Sar par goli = double damage.</li>';
 net.init().then(ok => {
   $('bmp').disabled = !ok;
+  const inv = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (ok && inv.length === 4) { show('mp'); $('jcode').value = inv; joinRoom(inv, false); }
   $('mpnote').textContent = ok ? 'Dost ko room code bhejo. Page unke saath share hona chahiye.' : 'Online room yahan available nahi hai. Bots ke saath khelo.';
 });
 
@@ -2137,12 +2188,12 @@ let last = performance.now();
 let ftSum = 0, ftN = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (mode !== 'menu' && dt < 0.1) { ftSum += dt; if (++ftN >= 120) { const av = ftSum / ftN; ftSum = 0; ftN = 0; if (av > 0.026 && qual > 0.7) { qual = Math.max(0.7, qual - 0.15); resize(); } else if (av < 0.013 && qual < 1.3) { qual = Math.min(1.3, qual + 0.15); resize(); } } }
+  if (mode !== 'menu' && dt < 0.1) { ftSum += dt; if (++ftN >= 120) { const av = ftSum / ftN; ftSum = 0; ftN = 0; if (SET.q > 0) {} else if (av > 0.026 && qual > 0.7) { qual = Math.max(0.7, qual - 0.15); resize(); } else if (av < 0.013 && qual < 1.3) { qual = Math.min(1.3, qual + 0.15); resize(); } } }
   update(dt); render(); if (mode !== 'menu') hud();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__t = { startLobby, startRange, taskAdd, dailyTasks, openTasks, get special() { return special; }, SIGNS, thumb, WEAPONS, soldier, LOOKS, COLORS, get mapIdx() { return mapIdx; }, MAPDEFS, decodeMap, buildMap, tsz, SPAWNS, TSP, PACKS, grid, save, ui, projs: () => projs, openLoadout, closeLoadout, explode, setSlot, tryDash, get qual() { return qual; }, get round() { return { fmt, wins: roundWins, no: roundNo, st: roundState }; }, P, get others() { return others; }, startSolo, cfg, net, get mode() { return mode; }, keys, playerFire, get ended() { return ended; } };
+window.__t = { SET, muted, setOpen, startLobby, startRange, taskAdd, dailyTasks, openTasks, get special() { return special; }, SIGNS, thumb, WEAPONS, soldier, LOOKS, COLORS, get mapIdx() { return mapIdx; }, MAPDEFS, decodeMap, buildMap, tsz, SPAWNS, TSP, PACKS, grid, save, ui, projs: () => projs, openLoadout, closeLoadout, explode, setSlot, tryDash, get qual() { return qual; }, get round() { return { fmt, wins: roundWins, no: roundNo, st: roundState }; }, P, get others() { return others; }, startSolo, cfg, net, get mode() { return mode; }, keys, playerFire, get ended() { return ended; } };
 })();
 
 </script>
