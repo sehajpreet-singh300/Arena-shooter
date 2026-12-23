@@ -11,6 +11,10 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 const rooms = new Map(); // name -> { clients: Map(id -> res), pres: Map(id -> object) }
 const buckets = new Map(); // id -> { t, n }
 
+const LBF = path.join(__dirname, 'lb.json'), lb = new Map(), lbLast = new Map();
+try { const o = JSON.parse(fs.readFileSync(LBF, 'utf8')); for (const k of Object.keys(o)) if (typeof o[k] === 'number') lb.set(k, o[k]); } catch (e) {}
+let lbT = null; function lbSave() { if (lbT) return; lbT = setTimeout(() => { lbT = null; try { fs.writeFileSync(LBF, JSON.stringify(Object.fromEntries(lb))); } catch (e) {} }, 3000); }
+
 const sse = (res, ev, data) => { try { res.write('event: ' + ev + '\ndata: ' + JSON.stringify(data) + '\n\n'); } catch (e) {} };
 function broadcast(r, except, ev, data) { for (const [id, res] of r.clients) if (id !== except) sse(res, ev, data); }
 function allow(id) {
@@ -55,6 +59,20 @@ const server = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Headers', 'content-type');
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   if (url.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
+  if (url.pathname === '/stats') { let online = 0; for (const r of rooms.values()) online += r.clients.size; res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ online, rooms: rooms.size, boardPlayers: lb.size })); }
+  if (url.pathname === '/lb') {
+    if (req.method === 'GET') { const top = [...lb.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([n, p]) => ({ n, p })); res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(top)); }
+    if (req.method !== 'POST') { res.writeHead(405); return res.end(); }
+    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), now = Date.now();
+    if (now - (lbLast.get(ip) || 0) < 15000) { res.writeHead(429); return res.end('slow down'); }
+    return readBody(req, body => {
+      const n = body && typeof body.n === 'string' ? body.n.replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 14) : '', d = body ? Math.round(+body.d) : NaN;
+      if (!n || !isFinite(d) || d < -30 || d > 30) { res.writeHead(400); return res.end('bad'); }
+      lbLast.set(ip, now); if (lbLast.size > 5000) lbLast.clear();
+      lb.set(n, Math.max(0, (lb.get(n) || 0) + d)); if (lb.size > 2000) { const w = [...lb.entries()].sort((a, b) => a[1] - b[1])[0]; lb.delete(w[0]); }
+      lbSave(); res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ p: lb.get(n) }));
+    });
+  }
   const m = url.pathname.match(/^\/r\/([a-z0-9-]{1,24})\/(stream|pres|emit)$/);
   if (!m) return serveStatic(req, res, url);
   const [, name, action] = m, id = url.searchParams.get('id') || '';

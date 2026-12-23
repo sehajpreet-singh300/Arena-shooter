@@ -86,6 +86,13 @@
   #board th { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
   #board td:nth-child(n+2), #board th:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); margin-right: 6px; }
+  #emotes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; pointer-events: auto; }
+  #emotes button { font: 700 12px var(--font-display); background: rgba(255,255,255,.9); color: #141a26; border: 0; border-radius: 8px; padding: 6px 8px; cursor: pointer; }
+  .shgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 10px 0; }
+  .shgrid button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 10px; border: 2px solid rgba(128,128,128,.5); background: transparent; color: inherit; font: 700 12px inherit; cursor: pointer; }
+  .shgrid button.sel { border-color: #fbbf24; }
+  .ar { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(128,128,128,.3); font-size: 14px; }
+  .ar.done b { color: #4ade80; }
   .srow { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
   .srow label { flex: 0 0 110px; font-weight: 700; }
   .srow input[type=range] { flex: 1; min-width: 0; }
@@ -245,6 +252,7 @@
   <div id="chatbox" hidden>
     <div id="chatlog" aria-live="polite"></div>
     <button id="chatbtn" type="button">Chat (Enter)</button>
+    <div id="emotes"></div>
     <div id="chatrow"><input id="chatin" type="text" maxlength="80" autocomplete="off" placeholder="Kuch likho..." aria-label="Chat message"><button id="chatsend" type="button">Bhejo</button></div>
   </div>
   <div id="roombar" hidden><span id="rtxt"></span><button id="rcopy" type="button">Copy link</button></div>
@@ -277,6 +285,10 @@
       <button class="btn ghost" id="bdaily" type="button">Daily inaam</button>
       <p class="note" id="mkeys"></p>
       <button class="btn ghost" id="bmus" type="button">Music: ON</button>
+      <button class="btn ghost" id="bgg" type="button">Gun Game (bots)</button>
+      <button class="btn ghost" id="blb" type="button">Rank &amp; Leaderboard</button>
+      <button class="btn ghost" id="bach" type="button">Achievements</button>
+      <button class="btn ghost" id="bshop" type="button">Character shop</button>
       <button class="btn ghost" id="bset" type="button">Settings</button>
       <p class="note" id="mpnote">Online connect ho raha hai...</p>
       <ul class="keys" id="keys">
@@ -317,6 +329,8 @@
       <p class="tg">Room code dosto ko bhejo. Sabko ye page khulna chahiye.</p>
       <span class="lbl">Format (naya room ke liye)</span>
       <div class="seg" id="fmtM"></div>
+      <span class="lbl">Quick match: asli players se</span>
+      <div class="seg" id="qmbtns"></div>
       <button class="btn alt" id="mkroom" type="button">Naya room banao</button>
       <span class="lbl" for="jcode">Ya code daalo</span>
       <input type="text" class="code" id="jcode" maxlength="4" autocomplete="off" placeholder="ABCD" aria-label="Room code">
@@ -366,6 +380,41 @@
       <p class="tg">Online players (mute karne ke liye dabao)</p>
       <div id="s_players" class="note">Abhi koi online nahi.</div>
       <button class="btn ghost" id="sclose" type="button">Theek hai</button>
+    </div>
+  </section>
+
+  <section class="wrap" id="qm" hidden>
+    <div class="panel">
+      <h2>Quick match</h2>
+      <p class="tg" id="qtxt">Players dhoondh rahe hain...</p>
+      <button class="btn ghost" id="qcancel" type="button">Cancel</button>
+    </div>
+  </section>
+
+  <section class="wrap" id="ach" hidden>
+    <div class="panel wide">
+      <div class="lhead"><h2>Achievements</h2><span class="kchip" id="achn"></span></div>
+      <div id="achl"></div>
+      <button class="btn ghost" id="achc" type="button">Band karo</button>
+    </div>
+  </section>
+
+  <section class="wrap" id="shop" hidden>
+    <div class="panel wide">
+      <div class="lhead"><h2>Character shop</h2><span class="kchip" id="shk"></span></div>
+      <p class="tg">Apna look chuno. Online dusre players tumhe isi look mein dekhte hain.</p>
+      <div id="shl" class="shgrid"></div>
+      <button class="btn ghost" id="shc" type="button">Band karo</button>
+    </div>
+  </section>
+
+  <section class="wrap" id="lbd" hidden>
+    <div class="panel wide">
+      <div class="lhead"><h2>Rank &amp; Leaderboard</h2></div>
+      <p class="tg" id="rkme"></p>
+      <div id="lbl" class="note">Load ho raha hai...</div>
+      <p class="note">Online match jeeto: +25 points, haaro: -12. Beta: board abhi basic hai aur server restart par reset ho sakta hai.</p>
+      <button class="btn ghost" id="lbc" type="button">Band karo</button>
     </div>
   </section>
 
@@ -925,6 +974,16 @@ try {
     save.day = clamp(+r.day || 0, 0, 7) | 0; save.last = typeof r.last === 'string' ? r.last.slice(0, 10) : '';
   }
 } catch (e) {}
+save.st = {}; save.ach = {}; save.lk = { own: { 0: 1, 1: 1 }, sel: -1 }; save.rp = 0;
+try {
+  const r = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+  if (r) {
+    if (r.st) for (const k in r.st) save.st[k] = clamp(+r.st[k] || 0, 0, 9e6) | 0;
+    if (r.ach) for (const k in r.ach) if (r.ach[k]) save.ach[k] = 1;
+    if (r.lk && r.lk.own) { for (const k in r.lk.own) if (+k >= 0 && +k < 8 && r.lk.own[k]) save.lk.own[k] = 1; if (Number.isInteger(r.lk.sel) && save.lk.own[r.lk.sel]) save.lk.sel = r.lk.sel; }
+    save.rp = clamp(+r.rp || 0, 0, 99999) | 0;
+  }
+} catch (e) {}
 function persist() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
   const mk = $('mkeys'); if (mk) mk.textContent = 'Tumhare paas ' + save.keys + ' keys hain. Kill karo, keys kamao, naye hathiyaar kholo.';
@@ -940,6 +999,7 @@ function dailyTasks() {
   return TASKPOOL.slice().sort((a, b) => hstr(d + a.id) - hstr(d + b.id)).slice(0, 4);
 }
 function taskAdd(id, n) {
+  statAdd(id, n || 1);
   const ts = dailyTasks(), t = ts.find(x => x.id === id); if (!t || save.tasks.c[id]) return;
   const before = save.tasks.p[id] || 0; save.tasks.p[id] = Math.min(t.n, before + (n || 1));
   if (before < t.n && save.tasks.p[id] >= t.n) say('Task poora: ' + t.text);
@@ -1356,7 +1416,7 @@ function spawnPoint(e) {
 function respawnEnt(e) {
   const s = spawnPoint(e); e.x = s[0]; e.y = s[1]; e.a = Math.atan2(12 - s[1], 12 - s[0]);
   e.hp = MAXHP; e.alive = true; e.cd = 0.3; resetAmmo(e);
-  if (e === P) { P.pitch = 0; P.reload = 0; P.respawn = 0; P.slots = save.load.slice(); P.w = P.slots[0]; P.burst = 0; P.dash = 0; P.dashCd = 0; }
+  if (e === P) { P.pitch = 0; P.reload = 0; P.respawn = 0; P.slots = save.load.slice(); P.w = P.slots[0]; P.burst = 0; P.dash = 0; P.dashCd = 0; if (isGG()) ggApply(); }
   else if (e.bot) { e.w = Math.random() < 0.15 ? 5 : BOTPOOL[Math.floor(Math.random() * BOTPOOL.length)]; e.seen = false; e.wp = null; }
 }
 const blocked = (x, y) => solid(x - PR, y - PR) || solid(x + PR, y - PR) || solid(x - PR, y + PR) || solid(x + PR, y + PR);
@@ -1379,6 +1439,7 @@ function killEnt(v, k, w) {
   v.alive = false; v.d++; if (k && k !== v) k.k++;
   addFeed(k ? k.name : '?', v.name, WEAPONS[w || 0].name);
   const rs = fmt === 'ffa' ? 2.5 : 1e9;
+  if (k === P && v !== P && !v.dummy && isGG()) ggUp();
   if (v === P) { P.respawn = rs; say((k ? k.name : 'Koi') + ' ne maara'); if (net.active) net.sendKill(k, w); }
   else if (v.bot) v.respawnT = rs;
   if (k === P && v !== P) {
@@ -1844,7 +1905,7 @@ function startSolo(mi) {
   }
   for (const id of ['menu', 'solo', 'mp', 'end']) $(id).hidden = true;
   $('roombar').hidden = true; $('touch').hidden = !touchUI;
-  resetMatch(); audio(); say(MAPDEFS[mapIdx].name); openLoadout(true);
+  gg = ggNext; ggNext = false; P.gl = 0; resetMatch(); audio(); say(gg ? 'Gun Game: har kill par naya hathiyaar' : MAPDEFS[mapIdx].name); if (!gg) openLoadout(true);
 }
 function enterSpecial(kind) {
   net.leave(); mode = 'solo'; others = []; fmt = 'ffa'; special = kind; buildMap(kind); lobbyBusy = false; signT = 0; signCool = 1.5;
@@ -1889,7 +1950,8 @@ function useSign(sg) {
   else if (sg.kind === 'tasks') openTasks();
   else if (sg.kind === 'kit') openLoadout(false);
 }
-function checkEnd() { if (!ended && !special && fmt === 'ffa' && mode !== 'menu' && participants().some(p => p.k >= KILL_LIMIT)) endMatch(); }
+function checkEnd() { if (!ended && isGG() && P.gl >= GGL.length) { P.k = Math.max(P.k, ...others.map(o => o.k)) + 1; endMatch(); return; }
+  if (!ended && !special && fmt === 'ffa' && mode !== 'menu' && participants().some(p => p.k >= KILL_LIMIT)) endMatch(); }
 function endMatch() {
   if (ui.open) closeLoadout();
   ended = true; firing = false; showBoard = false;
@@ -1903,7 +1965,7 @@ function endMatch() {
     $('esub').textContent = fmt + ' match, rounds: ' + roundWins[P.team] + ' - ' + roundWins[1 - P.team];
     rows.sort((a, b) => (a.team === P.team ? 0 : 1) - (b.team === P.team ? 0 : 1) || b.k - a.k);
   }
-  { const won = fmt === 'ffa' ? win === P : (roundWins[P.team] > roundWins[1 - P.team]); addKeys(won ? 6 : 1); taskAdd('play', 1); if (won) taskAdd('wins', 1); $('esub').textContent += ' Keys mile: +' + (won ? 6 : 1) + '.'; }
+  { const won = fmt === 'ffa' ? win === P : (roundWins[P.team] > roundWins[1 - P.team]); if (mode === 'mp' && !special && net.ranked) rankDelta(won ? 25 : -12); addKeys(won ? 6 : 1); taskAdd('play', 1); if (won) taskAdd('wins', 1); $('esub').textContent += ' Keys mile: +' + (won ? 6 : 1) + '.'; }
   $('eb').innerHTML = '';
   for (const r of rows) {
     const tr = document.createElement('tr'), td = document.createElement('td'), dot = document.createElement('span');
@@ -1973,12 +2035,14 @@ function chatOpen(on) {
   if (on) { if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) {} firing = false; $('chatin').focus(); } else $('chatin').blur();
 }
 function chatSend() {
-  const inp = $('chatin'), t = chatClean(inp.value); inp.value = '';
-  if (!t) { chatOpen(false); return; }
+  const inp = $('chatin'); chatSendText(inp.value); inp.value = ''; chatOpen(false);
+}
+function chatSendText(raw) {
+  const t = chatClean(raw);
+  if (!t) return;
   const now = performance.now(); if (now - chatLast < 1200) { say('Thoda ruk ke bhejo'); return; } chatLast = now;
   if (net.room) net.room.emit('chat', { t }).catch(() => {}); else addChatLine(P.name, t, true);
   npcReply(t);
-  chatOpen(false);
 }
 $('chatbtn').addEventListener('click', () => chatOpen(true));
 $('chatsend').addEventListener('click', chatSend);
@@ -1992,7 +2056,7 @@ const net = {
   async join(code) {
     this.leave();
     const room = await this.rt.join('t-' + code.toLowerCase());
-    this.room = room; this.code = code; this.active = true; this.ents = {};
+    this.room = room; this.code = code; this.active = true; this.ents = {}; this.ranked = false;
     this.offs = [room.on('chat', m => this.onChat(m)), room.on('hit', m => this.onHit(m)), room.on('kill', m => this.onKill(m)), room.on('newmatch', m => { if (!m.isMe) resetMatch(); }),
       room.on('boom', m => { if (m.isMe) return; const d = m.data || {}; if (typeof d.x === 'number' && typeof d.y === 'number' && isFinite(d.x + d.y)) explode(clamp(d.x, 0, N), clamp(d.y, 0, N), 0.4, clamp(+d.r || 3, 0, 6), 0, null, 0, true); }),
       room.on('round', m => {
@@ -2041,7 +2105,7 @@ const net = {
       let e = this.ents[p.peer];
       if (!e) {
         if (Object.keys(this.ents).length >= 9) continue;
-        e = newEnt('Player', COLORS[0]); e.remote = true; e.peer = p.peer; withLook(e, p.peer, pr.sk); e.lastS = pr.s | 0; e.x = pr.x; e.y = pr.y; e.tx = pr.x; e.ty = pr.y;
+        e = newEnt('Player', COLORS[0]); e.remote = true; e.peer = p.peer; withLook(e, p.peer, pr.sk); if (Number.isInteger(pr.lk) && pr.lk >= 0 && pr.lk < LOOKS.length) e.look = pr.lk; e.lastS = pr.s | 0; e.x = pr.x; e.y = pr.y; e.tx = pr.x; e.ty = pr.y;
         this.ents[p.peer] = e; others.push(e);
       }
       seen[p.peer] = 1;
@@ -2064,7 +2128,7 @@ const net = {
     const now = performance.now();
     if (now - this.lastSend > 66) {
       this.lastSend = now;
-      this.room.presence({ n: P.name, c: colIdx, x: +P.x.toFixed(2), y: +P.y.toFixed(2), a: +P.a.toFixed(2), h: Math.round(P.hp), al: P.alive, w: P.w, k: P.k, d: P.d, s: this.shot, t: P.team, fm: fmt, mp: mapIdx, sk: skinIdx }).catch(() => {});
+      this.room.presence({ n: P.name, c: colIdx, x: +P.x.toFixed(2), y: +P.y.toFixed(2), a: +P.a.toFixed(2), h: Math.round(P.hp), al: P.alive, w: P.w, k: P.k, d: P.d, s: this.shot, t: P.team, fm: fmt, mp: mapIdx, sk: skinIdx, lk: save.lk.sel }).catch(() => {});
     }
     checkEnd();
   }
@@ -2181,6 +2245,118 @@ net.init().then(ok => {
   $('mpnote').textContent = ok ? 'Dost ko room code bhejo. Page unke saath share hona chahiye.' : 'Online room yahan available nahi hai. Bots ke saath khelo.';
 });
 
+
+/* ---------- gun game, achievements, shop, rank, quick match ---------- */
+let gg = false, ggNext = false;
+const GGL = [1, 10, 2, 7, 4, 9, 5, 8, 22, 11];
+const isGG = () => gg && mode === 'solo' && !special;
+function ggApply() { const id = GGL[Math.min(P.gl | 0, GGL.length - 1)]; P.slots = [id, id, id, id]; P.w = id; P.ammo[id] = WEAPONS[id].mag; P.reload = 0; P.burst = 0; }
+function ggUp() { P.gl = (P.gl | 0) + 1; if (P.gl < GGL.length) { ggApply(); say('Level ' + (P.gl + 1) + '/' + GGL.length + ': ' + WEAPONS[GGL[P.gl]].name); } else say('Aakhri kill ho gayi!'); }
+function ggStart() { ggNext = true; cfg.fmt = 'ffa'; openMapSel(mi => startSolo(mi), () => { ggNext = false; show('menu'); $('menu').hidden = false; }); }
+$('bgg').addEventListener('click', () => { audio(); ggStart(); });
+
+const ACH = [
+  { id: 'k1', t: 'Pehli kill', s: 'kills', n: 1, r: 3 }, { id: 'k50', t: '50 kill', s: 'kills', n: 50, r: 8 }, { id: 'k250', t: '250 kill', s: 'kills', n: 250, r: 20 },
+  { id: 'w1', t: 'Pehli jeet', s: 'wins', n: 1, r: 4 }, { id: 'w10', t: '10 jeet', s: 'wins', n: 10, r: 12 }, { id: 'p10', t: '10 match khelo', s: 'play', n: 10, r: 6 },
+  { id: 'h10', t: '10 headshot', s: 'head', n: 10, r: 8 }, { id: 'd25', t: '25 baar dash', s: 'dash', n: 25, r: 4 }, { id: 'r20', t: 'Range mein 20 target', s: 'range', n: 20, r: 5 },
+  { id: 'sn5', t: 'Sniper se 5 kill', s: 'sniper', n: 5, r: 8 }, { id: 'rp5', t: 'RPG se 5 kill', s: 'rpg', n: 5, r: 8 }, { id: 'me5', t: 'Melee se 5 kill', s: 'melee', n: 5, r: 8 }
+];
+function statAdd(id, n) {
+  save.st[id] = Math.min(9e6, (save.st[id] || 0) + n);
+  for (const a of ACH) if (!save.ach[a.id] && a.s === id && save.st[id] >= a.n) { save.ach[a.id] = 1; save.keys += a.r; say('Achievement: ' + a.t + ' (+' + a.r + ' keys)'); }
+}
+function openAch() {
+  const l = $('achl'); l.textContent = ''; let c = 0;
+  for (const a of ACH) {
+    const d = save.ach[a.id], row = document.createElement('div'), t = document.createElement('span'), b = document.createElement('b'); if (d) c++;
+    row.className = 'ar' + (d ? ' done' : ''); t.textContent = a.t; b.textContent = d ? 'Done' : Math.min(save.st[a.s] || 0, a.n) + '/' + a.n + ' (+' + a.r + ' keys)'; row.appendChild(t); row.appendChild(b); l.appendChild(row);
+  }
+  $('achn').textContent = c + '/' + ACH.length; $('ach').hidden = false; persist();
+}
+$('bach').addEventListener('click', () => { audio(); openAch(); });
+$('achc').addEventListener('click', () => { $('ach').hidden = true; });
+
+const LOOKPRICE = [0, 0, 6, 6, 8, 8, 10, 12];
+function openShop() {
+  const g = $('shl'); g.textContent = ''; $('shk').textContent = save.keys + ' keys';
+  const mk = (i, label) => {
+    const b = document.createElement('button'); b.type = 'button'; if (save.lk.sel === i) b.className = 'sel';
+    if (i >= 0) { const c = document.createElement('canvas'); c.width = 48; c.height = 70; const sh = soldier(colIdx, 1, 0, i, skinIdx), x = c.getContext('2d'), k = Math.min(48 / sh.width, 70 / sh.height); x.drawImage(sh, (48 - sh.width * k) / 2, 70 - sh.height * k, sh.width * k, sh.height * k); b.appendChild(c); }
+    const t = document.createElement('span'); t.textContent = label; b.appendChild(t);
+    b.onclick = () => {
+      if (i >= 0 && !save.lk.own[i]) { if (save.keys < LOOKPRICE[i]) { say('Keys kam hain'); return; } save.keys -= LOOKPRICE[i]; save.lk.own[i] = 1; }
+      save.lk.sel = i; persist(); openShop();
+    };
+    g.appendChild(b);
+  };
+  mk(-1, 'Auto'); for (let i = 0; i < LOOKS.length; i++) mk(i, 'Look ' + (i + 1) + (save.lk.own[i] ? '' : ' - ' + LOOKPRICE[i] + ' keys'));
+  $('shop').hidden = false;
+}
+$('bshop').addEventListener('click', () => { audio(); openShop(); });
+$('shc').addEventListener('click', () => { $('shop').hidden = true; });
+
+const RANKS = [[0, 'Bronze'], [100, 'Silver'], [250, 'Gold'], [500, 'Platinum'], [900, 'Diamond']];
+const rankName = p => { let n = RANKS[0][1]; for (const r of RANKS) if (p >= r[0]) n = r[1]; return n; };
+const API = (location.protocol.startsWith('http') ? location.origin : '');
+function rankDelta(d) {
+  save.rp = Math.max(0, save.rp + d); persist(); say('Rank points ' + (d > 0 ? '+' : '') + d + ' (' + rankName(save.rp) + ')');
+  if (API) fetch(API + '/lb', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ n: P.name, d }) }).catch(() => {});
+}
+async function openLb() {
+  $('rkme').textContent = 'Tera rank: ' + rankName(save.rp) + ' (' + save.rp + ' points)'; $('lbd').hidden = false;
+  const box = $('lbl'); box.textContent = 'Load ho raha hai...';
+  try {
+    const rows = await (await fetch(API + '/lb', { cache: 'no-store' })).json(); box.textContent = '';
+    if (!rows.length) { box.textContent = 'Abhi koi nahi. Pehla online match jeeto!'; return; }
+    rows.forEach((r, i) => { const row = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b'); row.className = 'ar'; a.textContent = (i + 1) + '. ' + r.n; b.textContent = r.p + ' (' + rankName(r.p) + ')'; row.appendChild(a); row.appendChild(b); box.appendChild(row); });
+  } catch (e) { box.textContent = 'Board abhi load nahi hua.'; }
+}
+$('blb').addEventListener('click', () => { audio(); openLb(); });
+$('lbc').addEventListener('click', () => { $('lbd').hidden = true; });
+
+const EMOTES = ['GG', 'Nice!', 'Help!', 'Thanks', 'LOL', 'Oops'];
+for (const t of EMOTES) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => chatSendText(t); $('emotes').appendChild(b); }
+
+let qmTok = null, qmTimer = 0;
+function qmEnd() { qmTok = null; clearInterval(qmTimer); $('qm').hidden = true; }
+const qmb = $('qmbtns');
+for (const f of ['1v1', '2v2', '3v3', '4v4', '5v5', 'ffa']) { const b = document.createElement('button'); b.type = 'button'; b.textContent = f === 'ffa' ? 'FFA' : f; b.onclick = () => quickMatch(f); qmb.appendChild(b); }
+$('qcancel').addEventListener('click', () => { qmEnd(); net.leave(); show('mp'); });
+async function quickMatch(f) {
+  if (!net.rt) { $('mperr').textContent = 'Online abhi available nahi hai.'; return; }
+  const my = qmTok = {}; cfg.fmt = f; $('qm').hidden = false; for (const id of ['menu', 'solo', 'mp', 'end']) $(id).hidden = true; $('qtxt').textContent = 'Jud rahe hain...';
+  try { await net.join('q-' + f); } catch (e) { qmEnd(); show('mp'); $('mperr').textContent = 'Quick match nahi khula.'; return; }
+  if (qmTok !== my) { net.leave(); return; }
+  net.room.presence({ q: 1, n: P.name }).catch(() => {});
+  net.offs.push(net.room.on('mm', m => {
+    if (qmTok !== my) return; const d = m.data || {}, me = net.me(); if (!me || typeof d.c !== 'string') return;
+    let idx = -1; for (let i = 0; i < 10; i++) if (d['i' + i] === me) idx = i; if (idx < 0) return;
+    qmEnd(); joinMatch(d.c.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4), f, clamp(d.m | 0, 0, MAPDEFS.length - 1), idx);
+  }));
+  const t0 = performance.now(); let sent = false;
+  qmTimer = setInterval(() => {
+    if (qmTok !== my || !net.room) { clearInterval(qmTimer); return; }
+    const ps = net.room.peers().filter(p => p.kind === 'viewer').map(p => p.peer).sort(), need = CAP[f], el = (performance.now() - t0) / 1000;
+    $('qtxt').textContent = ps.length + ' / ' + need + ' players mile. Wait: ' + Math.floor(el) + ' sec';
+    if (el > 30 && ps.length < 2) { qmEnd(); net.leave(); say('Koi nahi mila: bots ke saath khelo'); ggNext = false; startSolo(); return; }
+    if (!sent && net.isHost() && (ps.length >= need || (ps.length >= 2 && el >= 10))) {
+      sent = true; const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 4; i++) c += L[Math.floor(Math.random() * L.length)];
+      const d = { c, m: Math.floor(Math.random() * MAPDEFS.length) }; ps.slice(0, need).forEach((id, i) => { d['i' + i] = id; });
+      net.room.emit('mm', d).catch(() => {});
+    }
+  }, 700);
+}
+async function joinMatch(code, f, mi, idx) {
+  try {
+    await net.join('m-' + code.toLowerCase());
+    net.ranked = true;
+    fmt = f; cfg.fmt = f; P.team = f === 'ffa' ? -1 : idx % 2; P.col = f === 'ffa' ? COLORS[colIdx] : TEAMCOL[P.team];
+    special = ''; buildMap(mi); mode = 'mp'; others = []; for (const id of ['menu', 'solo', 'mp', 'end', 'mapsel', 'qm']) $(id).hidden = true;
+    $('rtxt').textContent = 'Match ' + code + ' (' + (f === 'ffa' ? 'sabka sab' : f) + ') - ' + MAPDEFS[mi].name; $('roombar').hidden = false; $('touch').hidden = !touchUI;
+    resetMatch(); audio(); say('Map: ' + MAPDEFS[mi].name); openLoadout(true);
+  } catch (e) { toMenu(); show('mp'); $('mperr').textContent = 'Match nahi khula.'; }
+}
+
 /* ---------- boot ---------- */
 buildMap(0); resetAmmo(P); respawnEnt(P);
 resize(); new ResizeObserver(resize).observe(stage);
@@ -2193,7 +2369,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__t = { SET, muted, setOpen, startLobby, startRange, taskAdd, dailyTasks, openTasks, get special() { return special; }, SIGNS, thumb, WEAPONS, soldier, LOOKS, COLORS, get mapIdx() { return mapIdx; }, MAPDEFS, decodeMap, buildMap, tsz, SPAWNS, TSP, PACKS, grid, save, ui, projs: () => projs, openLoadout, closeLoadout, explode, setSlot, tryDash, get qual() { return qual; }, get round() { return { fmt, wins: roundWins, no: roundNo, st: roundState }; }, P, get others() { return others; }, startSolo, cfg, net, get mode() { return mode; }, keys, playerFire, get ended() { return ended; } };
+window.__t = { ggUp, save, quickMatch, ggStart, openShop, openAch, openLb, statAdd, rankDelta, SET, muted, setOpen, startLobby, startRange, taskAdd, dailyTasks, openTasks, get special() { return special; }, SIGNS, thumb, WEAPONS, soldier, LOOKS, COLORS, get mapIdx() { return mapIdx; }, MAPDEFS, decodeMap, buildMap, tsz, SPAWNS, TSP, PACKS, grid, save, ui, projs: () => projs, openLoadout, closeLoadout, explode, setSlot, tryDash, get qual() { return qual; }, get round() { return { fmt, wins: roundWins, no: roundNo, st: roundState }; }, P, get others() { return others; }, startSolo, cfg, net, get mode() { return mode; }, keys, playerFire, get ended() { return ended; } };
 })();
 
 </script>
